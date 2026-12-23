@@ -1298,6 +1298,16 @@
 <meta name="theme-color" content="#14532d">
 </head>
 <body>
+  <style>
+    #noor-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 50% 40%,#14532d,#020617);animation:nsOut .6s 4s forwards}
+    #noor-splash div{grid-area:1/1;opacity:0}
+    #noor-splash .a{font-size:52px;font-weight:800;color:#fde047;text-shadow:0 0 24px #facc15;animation:nsA 2s .2s}
+    #noor-splash .b{font-size:28px;color:#fff;animation:nsB 2s 2.1s forwards}
+    @keyframes nsA{0%{opacity:0;transform:scale(.7)}30%,80%{opacity:1;transform:scale(1)}100%{opacity:0}}
+    @keyframes nsB{0%{opacity:0;transform:translateY(16px)}35%,100%{opacity:1;transform:none}}
+    @keyframes nsOut{to{opacity:0;visibility:hidden}}
+  </style>
+  <div id="noor-splash"><div class="a">Noor Game</div><div class="b">Created by Naim</div></div>
   <div id="game-wrap"></div>
   <div id="brightness-overlay"></div>
   <div id="touch-ring"></div>
@@ -6189,7 +6199,7 @@
       var len = Math.hypot(inputX, inputY);
       if (len > 1) { inputX /= len; inputY /= len; }
 
-      var moveSpd = expState.inBoat ? 9.4 : 7.8 * Life.speed();
+      var moveSpd = expState.inBoat ? 9.4 : 7.8 * Life.speed() * (window.noorRun ? 1.8 : 1);
       var forwardX = -Math.sin(expState.camYaw);
       var forwardZ = -Math.cos(expState.camYaw);
       var rightX = Math.cos(expState.camYaw);
@@ -6216,7 +6226,7 @@
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
         expState.yaw += diff * Math.min(1, dt * 10);
-        expState.animWalk += dt * 10;
+        expState.animWalk += dt * (window.noorRun ? 17 : 10);
         if (expState.inBoat && t - state.lastSplashT > 1.1) { state.lastSplashT = t; playSplashSfx(); }
       }
 
@@ -8056,6 +8066,34 @@ var Life = (function() {
   updateLoop = function(dt) { update(Math.min(dt, .05)); loop(dt); };
   return { seatNear: seatNear, act: actHere, pose: pose, blocked: function(x, z) { return walls.some(function(w) { return x > w[0] && x < w[1] && z > w[2] && z < w[3]; }); }, nearTube: function(x, z) { return tube && Math.hypot(x - tube[0], z - tube[1]) < 3; }, speed: function() { return [1, 1.8, 1.5, 1.3][vehicle]; }, atStation: function(x, z) { return STN.some(function(q) { return Math.hypot(x - q[1] - q[3], z - q[2] - q[4]) < 9; }); }, openZoo: openZoo, reel: reel, read: read, rideStep: rideStep };
 })();
+
+    // ঘাস, ফুল ও পাথরের সাজ
+    var decoGroup = null, buildBase = buildExploreWorld;
+    function scatter(geo, color, n, y) {
+      var mesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: color }), n), o = new THREE.Object3D(), c = 0;
+      for (var i = 0; i < n * 3 && c < n; i++) {
+        var near = i % 2, x = near ? Math.random() * 120 - 60 : Math.random() * 390 - 205, z = near ? Math.random() * 120 - 60 : Math.random() * 390 - 195;
+        if (isExploreWater(x, z) || Life.blocked(x, z)) continue;
+        var k = .7 + Math.random() * .7; o.position.set(x, y * k, z); o.scale.set(k, k, k); o.rotation.y = Math.random() * 6.3; o.updateMatrix(); mesh.setMatrixAt(c++, o.matrix);
+      }
+      mesh.count = c; mesh.frustumCulled = false; decoGroup.add(mesh);
+    }
+    buildExploreWorld = function(m, w) {
+      buildBase(m, w);
+      if (decoGroup) exploreWorldGroup.remove(decoGroup);
+      decoGroup = new THREE.Group(); exploreWorldGroup.add(decoGroup);
+      scatter(new THREE.ConeGeometry(.16, .55, 4), 0x4ade80, 1400, .27);
+      [0xf472b6, 0xfacc15, 0xffffff, 0xef4444, 0xa78bfa].forEach(function(col) { scatter(new THREE.SphereGeometry(.14, 6, 4), col, 160, .35); });
+      scatter(new THREE.DodecahedronGeometry(.25), 0x9ca3af, 180, .12);
+    };
+    // দৌড়ের বোতাম
+    var runBtn = document.createElement('button'); runBtn.textContent = '🏃 দৌড়';
+    var runCss = 'position:absolute;width:72px;height:72px;border-radius:50%;border:3px solid #fff;color:#fff;font-weight:700;pointer-events:auto;z-index:25;box-shadow:0 4px 12px #0006;background:';
+    runBtn.style.cssText = runCss + '#2563ebcc';
+    runBtn.onpointerdown = function(e) { e.preventDefault(); e.stopPropagation(); window.noorRun = !window.noorRun; runBtn.style.background = window.noorRun ? '#f97316' : '#2563ebcc'; };
+    var jb = $id('joy-base'); jb.parentNode.appendChild(runBtn);
+    function placeRun() { if (!jb.offsetWidth) return; runBtn.style.left = (jb.offsetLeft + jb.offsetWidth + 14) + 'px'; runBtn.style.top = (jb.offsetTop + jb.offsetHeight - 72) + 'px'; }
+    setInterval(placeRun, 500);
 
     function startRaf() {
       if (rafStarted) return;
