@@ -1293,6 +1293,9 @@
     @keyframes kalemaGlow { from { box-shadow: 0 0 16px rgba(253, 224, 71, 0.65); } to { box-shadow: 0 0 32px rgba(253, 224, 71, 1), 0 0 12px rgba(255, 255, 255, 0.85); } }
     @keyframes toastFade { 0% { opacity: 0; transform: translateY(-8px); } 10% { opacity: 1; transform: translateY(0); } 85% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-6px); } }
   </style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#14532d">
 </head>
 <body>
   <div id="game-wrap"></div>
@@ -8097,5 +8100,6 @@ var Life = (function() {
     });
   })();
   </script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>
