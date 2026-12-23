@@ -7825,7 +7825,7 @@ var Life = (function() {
     heroGroup.position.set(sit[0], sit[2], sit[1]); heroGroup.rotation.y = sit[3]; heroBody.position.y = 0; heroLegL.rotation.x = heroLegR.rotation.x = 1.4;
   }
   // বন্ধুদের সাথে খেলা: নিজের Firebase Realtime Database-এর লিংক নিচের '' এর ভেতরে বসাও
-  var FIREBASE_URL = '';
+  var FIREBASE_URL = 'https://noorvillage-b5ea8-default-rtdb.asia-southeast1.firebasedatabase.app';
   var net = { on: false, room: '', name: '', id: Math.random().toString(36).slice(2, 10), peers: {}, next: 0, busy: false };
   function roomUrl(extra) { return FIREBASE_URL.replace(/\/+$/, '') + '/rooms/' + net.room + (extra || '') + '.json'; }
   function leave() {
