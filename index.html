@@ -7423,7 +7423,7 @@ var Wild = (function() {
   }
   function own(list, k, m, x, z, r) { var q = K[k] || [1, .5]; list.push({ m: m, key: k, n: Fauna.get(k)[0], x: x, z: z, y: m.position.y, r: r, R: Math.min(q[1], .9), sp: q[0] * .55, mode: q[2] || '', legs: Fauna.legs(m), wait: Math.random() * 4, tx: x, tz: z, ph: 0, cry: 4 + Math.random() * 20, pen: 1 }); }
   function call(a, d, dx, dz) { // দূরে হলে আস্তে, কাছে হলে জোরে
-    if (quiet > 0) return false; quiet = .8 + Math.random(); var v = Math.pow(1 - d / 42, 1.7), yaw = expState.camYaw, pan = d < 1 ? 0 : clamp((dx * Math.cos(yaw) - dz * Math.sin(yaw)) / d, -1, 1); Fauna.voice(a.key, v * .8, pan * .8); return true;
+    if (Town.inside) return false; if (quiet > 0) return false; quiet = .8 + Math.random(); var v = Math.pow(1 - d / 42, 1.7), yaw = expState.camYaw, pan = d < 1 ? 0 : clamp((dx * Math.cos(yaw) - dz * Math.sin(yaw)) / d, -1, 1); Fauna.voice(a.key, v * .8, pan * .8); return true;
   }
   function step(list, dt, t) {
     clock = t; quiet -= dt; var px = expState.x, pz = expState.z;
@@ -7909,7 +7909,7 @@ function buildVillage(mi) {
   for (i = 0; i < 470; i++) { var near = i % 5 < 4, sx = near ? Math.random() * 120 - 62 : Math.random() * 380 - 200, sz = near ? Math.random() * 130 - 62 : Math.random() * 380 - 190; if (grassMask(sx, sz) < .3) continue; for (var j = 0, q = 2 + Math.random() * 5; j < q; j++) { var st = new THREE.Mesh(geo[(i + j) % 3], sm2[(i + j * 2) % 5]), z0 = j ? .06 + Math.random() * .1 : .15 + Math.random() * .2; st.scale.set(z0, z0, z0 * (.8 + Math.random() * .5)); st.position.set(sx + (Math.random() - .5) * 1.7, z0 * .28, sz + (Math.random() - .5) * 1.7); st.rotation.y = Math.random() * 6; sg.add(st); } }
   addExp(sg);
   // দূরের পাহাড়
-  var farM = farMat(m.hillColor); for (i = 0; i < 22; i++) { var ha = i / 22 * 6.283, hr = 62 + (i % 3) * 16, hh = 34 + (i * 7 % 5) * 9, hq = new THREE.ConeGeometry(hr, hh, 26, 7), hp = hq.attributes.position; for (var hj = 0; hj < hp.count; hj++) { var hy = hp.getY(hj) / hh + .5, hx = hp.getX(hj), hz = hp.getZ(hj), hn = 1 + (vnoise(hx * .035 + i * 7, hz * .035) - .5) * .9; hp.setXYZ(hj, hx * hn, (Math.pow(hy, .8) * (.72 + vnoise(hx * .06 + i * 3 + 4, hz * .06 + 7) * .56) - .5) * hh, hz * hn); } hq.computeVertexNormals(); var hm = live(ghost(new THREE.Mesh(hq, farM))); var hu = i / 22 * 8 % 2 - 1, hs = Math.floor(i / 22 * 4), hd = EDGE + hr * 1.42 + 8, hq2 = hu * (hd + 20); hm.position.set(hs === 0 ? hd : hs === 1 ? -hq2 : hs === 2 ? -hd : hq2, hh / 2 - 4, hs === 0 ? hq2 : hs === 1 ? hd : hs === 2 ? -hq2 : -hd); addExp(hm); }
+  var farM = farMat(m.hillColor); for (i = 0; i < 22; i++) { var ha = i / 22 * 6.283, hr = 62 + (i % 3) * 16, hh = 34 + (i * 7 % 5) * 9, hq = new THREE.ConeGeometry(hr, hh, 26, 7), hp = hq.attributes.position; for (var hj = 0; hj < hp.count; hj++) { var hy = hp.getY(hj) / hh + .5, hx = hp.getX(hj), hz = hp.getZ(hj), hn = 1 + (vnoise(hx * .035 + i * 7, hz * .035) - .5) * .9; hp.setXYZ(hj, hx * hn, (Math.pow(hy, .8) * (.72 + vnoise(hx * .06 + i * 3 + 4, hz * .06 + 7) * .56) - .5) * hh, hz * hn); } hq.computeVertexNormals(); var hm = live(ghost(new THREE.Mesh(hq, farM))); setTimeout(function(o){var k=360/Math.max(1,Math.abs(o.position.x),Math.abs(o.position.z));if(k>1){o.position.x*=k;o.position.z*=k;o.updateMatrix()}},0,hm); var hu = i / 22 * 8 % 2 - 1, hs = Math.floor(i / 22 * 4), hd = EDGE + hr * 1.42 + 8, hq2 = hu * (hd + 20); hm.position.set(hs === 0 ? hd : hs === 1 ? -hq2 : hs === 2 ? -hd : hq2, hh / 2 - 4, hs === 0 ? hq2 : hs === 1 ? hd : hs === 2 ? -hq2 : -hd); addExp(hm); }
   // নূর-বাতি
   [['masjid', -8.5, -14.6, 1.4], ['mela', 9, -28, 1.4], ['boimela', 15, -5.4, 1.4], ['market', 22, 18.4, 1.4], ['school', -7, 38.6, 1.4], ['bari', -34, 14, 1.4], ['bridge', riverCenterX(34), 34, 4.4], ['bil', riverCenterX(-20) + 1.5, -20, 1.2]].forEach(function(s) {
     var key = mi + ':' + s[0]; if (save.exploreCollected[key]) return; var g = live(new THREE.Group()); g.add(new THREE.Mesh(new THREE.OctahedronGeometry(.55, 0), glowMat(0xfde047))); var rg = new THREE.Mesh(new THREE.TorusGeometry(.86, .07, 6, 20), glowMat(0x34d399)); rg.rotation.x = Math.PI / 2; g.add(rg); var gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: Sky.tex(), color: 0xfde047, transparent: true, opacity: .6, depthWrite: false, blending: THREE.AdditiveBlending })); gl.scale.set(3, 3, 1); g.add(gl);
@@ -9123,9 +9123,14 @@ function answer(q){var s=q.replace(/[০-৯]/g,function(d){return '০১২৩
  if(/কয়টা|সময়/.test(q))return Promise.resolve('এখন '+new Date().toLocaleTimeString('bn-BD'));
  var term=q.replace(/[?।]|(^| )(কী|কি|কে|কাকে|বলে|কোথায়|সম্পর্কে|বলো|কাকে বলে)(?= |$|[?।])/g,' ').trim();
  return fetch('https://bn.wikipedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&exsentences=2&gsrsearch='+encodeURIComponent(term)).then(function(r){return r.json()}).then(function(j){return Object.values(j.query.pages)[0].extract||'এটা আমি জানি না'}).catch(function(){return 'এটার উত্তর আমি খুঁজে পাইনি'})}
-function reply(q){if(!q.trim())return;$('#ng-a').textContent='ভাবছি…';answer(q).then(function(a){var el=$('#ng-a');if(!el)return;el.textContent=a;if(window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(a);u.lang='bn-BD';speechSynthesis.speak(u)}})}
+function reply(q){if(!q.trim())return;$('#ng-a').textContent='ভাবছি…';answer(q).then(function(a){var el=$('#ng-a');if(!el)return;el.textContent=a;say(a)})}
+var snd=new Audio();
+function say(a){var S=window.speechSynthesis,v=S&&S.getVoices().filter(function(x){return /^bn/i.test(x.lang)})[0];
+ if(v){S.cancel();var u=new SpeechSynthesisUtterance(a);u.voice=v;u.lang=v.lang;S.speak(u);return}
+ var m=document.createElement('meta');m.name='referrer';m.content='no-referrer';document.head.appendChild(m);
+ snd.src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=bn&q='+encodeURIComponent(a.slice(0,190));snd.play().catch(function(){showToast('🔇 আওয়াজ চালু করা গেল না')})}
 function ask(){box('<h3>🤖 রোবট</h3><button id="ng-m">🎙️ বলো</button><input id="ng-q" placeholder="অথবা প্রশ্ন লেখো"><button id="ng-ok">জিজ্ঞেস</button><p id="ng-a"></p>');$('#ng-ok').onclick=function(){reply($('#ng-q').value)};
- $('#ng-m').onclick=function(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return showToast('এই ফোনে ভয়েস শোনা যায় না, লিখে জিজ্ঞেস করো');var r=new R();r.lang='bn-BD';r.onresult=function(e){var q=e.results[0][0].transcript;$('#ng-q').value=q;reply(q)};r.onerror=function(){showToast('শোনা যায়নি, মাইকের অনুমতি দেখো')};r.start()}}
+ $('#ng-m').onclick=function(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return showToast('এই ফোনে ভয়েস শোনা যায় না, লিখে জিজ্ঞেস করো');var r=new R();r.lang='bn-BD';r.onresult=function(e){var q=e.results[0][0].transcript;$('#ng-q').value=q;reply(q)};r.onerror=function(e){showToast(e.error==='not-allowed'||e.error==='service-not-allowed'?'মাইকের অনুমতি নেই বা এই অ্যাপে ভয়েস চলে না। Chrome-এ খোলো, অথবা কিবোর্ডের 🎙️ চাপো':'শোনা যায়নি, আবার বলো ('+e.error+')')};r.start()}}
 function mkBot(){bot=new THREE.Group();function p(g,c,x,y){var m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,0);bot.add(m)}
  p(new THREE.BoxGeometry(.9,1,.6),0x3b82f6,0,1);p(new THREE.BoxGeometry(.7,.55,.55),0xd1d5db,0,1.85);p(new THREE.SphereGeometry(.1,8,8),0xfde047,0,2.3);
  [-.18,.18].forEach(function(x){var e=new THREE.Mesh(new THREE.SphereGeometry(.08,8,8),new THREE.MeshBasicMaterial({color:0x06b6d4}));e.position.set(x,1.9,.3);bot.add(e)});
@@ -9140,11 +9145,14 @@ function play(type,other,iAm){if(!heroGroup||!other)return;var victim=(type==='k
   R(sc,cam);b.position.y=y;b.position.z=z;b.rotation.x=rx;b.rotation.y=ry}}}
 window.NGheard=function(p,t){var x=t.split(':');if(AC[x[1]]&&x[2]===NGid)play(x[1],p,false)};
 var bar=document.createElement('div');bar.style.cssText='position:fixed;left:4px;right:4px;bottom:120px;z-index:8000;text-align:center;display:none';document.body.appendChild(bar);
-Object.keys(AC).forEach(function(k){var b=document.createElement('button');b.textContent=AC[k][0];b.style.cssText='margin:2px;padding:7px 9px;border:0;border-radius:10px;background:#fffaeb;font-weight:700';b.onclick=function(){if(!near||anim)return;NGsay('~a:'+k+':'+near);play(k,Net.peers[near],true)};bar.appendChild(b)});
+Object.keys(AC).forEach(function(k){var b=document.createElement('button');b.textContent=AC[k][0];b.style.cssText='margin:2px;padding:7px 9px;border:0;border-radius:10px;background:#fffaeb;font-weight:700';b.onclick=function(){if(anim)return;if(near)NGsay('~a:'+k+':'+near);play(k,near?Net.peers[near]:true,true)};bar.appendChild(b)});
 var rb=btn('🤖 রোবটকে জিজ্ঞেস করো','left:50%;transform:translateX(-50%);bottom:70px;display:none',ask);
 setInterval(function(){var ex=state.screen==='explore'&&typeof scene!=='undefined'&&!!scene;if(ex&&!bot){mkBot();scene.add(bot)}if(bot)bot.visible=ex;
  rb.style.display=ex&&Math.hypot(expState.x-RX,expState.z-RZ)<6?'':'none';near=null;
- if(ex&&Net.on)Object.keys(Net.peers).some(function(k){var p=Net.peers[k];if(Math.hypot(p.x-expState.x,p.z-expState.z)<4){near=k;return true}});bar.style.display=near?'':'none'},400);
+ if(ex&&Net.on)Object.keys(Net.peers).some(function(k){var p=Net.peers[k];if(Math.hypot(p.x-expState.x,p.z-expState.z)<4){near=k;return true}});bar.style.display=ex&&(open||near)?'':'none';tg.style.display=ex?'':'none';
+ if(ex)Town.list.forEach(function(b){if(!b.dp)return;var d=Math.hypot(b.dp.x-expState.x,b.dp.z-expState.z);if(d>6)b.auto=false;else if(d<3&&!b.open&&!b.auto){b.auto=true;b.open=true;b.col.on=false;b.opn.forEach(function(k){k.on=true})}})},400);
+var open=false,tg=btn('🤸','right:8px;top:45%;display:none',function(){open=!open});
+var fp=Fauna.play;Fauna.play=function(){if(!Town.inside)return fp.apply(this,arguments)};
 })();
 })();
   </script>
