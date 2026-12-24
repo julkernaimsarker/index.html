@@ -8832,11 +8832,11 @@ var Own = (function() {
     var ds = days(7); return Promise.all([Cloud.db('users.json'), Cloud.db('on.json'), Cloud.db('box.json?orderBy="$key"&limitToLast=100')].concat(ds.map(function(d) { return Cloud.db('day/' + d + '.json'); }))).then(function(r) { D.users = r[0] || {}; D.on = r[1] || {}; D.box = r[2] || {}; D.day = r.slice(3).map(function(x) { return x || {}; }); got = Date.now(); });
   }
   function open(t) {
-    if (!Cloud.boss) return; if (t) tab = t; var m = Ui.sheet('modal-own', '🛠️ মালিকের ঘর', '<div class="tab-row">' + [['now', 'অবস্থা'], ['who', 'খেলোয়াড়'], ['box', 'অভিযোগ'], ['set', 'নিয়ন্ত্রণ']].map(function(x) { return '<button class="tab-btn" data-o="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div id="own-b"><p class="sheet-note">আনছি…</p></div>');
+    if (!Cloud.boss) return; if (t) tab = t; var m = Ui.sheet('modal-own', '🛠️ মালিকের ঘর', '<div class="tab-row">' + [['now', 'অবস্থা'], ['who', 'খেলোয়াড়'], ['box', 'অভিযোগ'], ['guest', 'মেহমান'], ['set', 'নিয়ন্ত্রণ']].map(function(x) { return '<button class="tab-btn" data-o="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div id="own-b"><p class="sheet-note">আনছি…</p></div>');
     m.querySelectorAll('[data-o]').forEach(function(b) { b.onclick = function() { tab = b.dataset.o; draw(); }; }); if (got) draw(); load().then(draw).catch(function(e) { if (q('#own-b')) q('#own-b').innerHTML = '<p class="nm-err">' + Cloud.why(e) + '</p>'; });
     clearInterval(timer); timer = setInterval(function() { if (!shown()) return clearInterval(timer); if (tab === 'now' && !document.hidden) load().then(function() { if (tab === 'now') draw(); }).catch(function() {}); }, 25000);
   }
-  function draw() { if (!shown() || !q('#own-b')) return; document.querySelectorAll('#modal-own [data-o]').forEach(function(b) { b.classList.toggle('active', b.dataset.o === tab); }); ({ now: drawNow, who: drawWho, box: drawBox, set: drawSet })[tab](q('#own-b')); }
+  function draw() { if (!shown() || !q('#own-b')) return; document.querySelectorAll('#modal-own [data-o]').forEach(function(b) { b.classList.toggle('active', b.dataset.o === tab); }); ({ now: drawNow, who: drawWho, box: drawBox, guest: drawGuest, set: drawSet })[tab](q('#own-b')); }
   function live(k) { return Cloud.live(D.on[k]); }
   function drawNow(b) {
     var us = Object.keys(D.users), on = Object.keys(D.on).filter(live), td = D.day[0] || {}, acc = us.filter(function(k) { return D.users[k].u; }).length, top = Math.max.apply(null, D.day.map(function(d) { return Object.keys(d).length; }).concat(1)), wk = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'], ds = days(7);
@@ -8854,6 +8854,17 @@ var Own = (function() {
     q('#own-bk').onclick = draw; q('#own-s').onclick = function() { var x = q('#own-x').value.trim(), c = clamp(parseInt(q('#own-c').value, 10) || 0, 0, 100000); if (!x && !c) { q('.nm-err').textContent = 'কিছু লেখো বা কয়েন দাও'; return; } this.disabled = true; Cloud.db('in/' + k + '/say.json', 'POST', { x: x, c: c, t: { '.sv': 'timestamp' } }).then(function() { showToast('✅ পাঠানো হয়েছে, গেম খুললেই পাবে'); draw(); }, function(e) { q('#own-s').disabled = false; fail(e); }); };
     var paint = function() { q('#own-m').textContent = g.m ? 'আবার লিখতে দাও' : 'চুপ রাখো'; q('#own-k').textContent = g.b ? 'আবার খেলতে দাও' : 'আটকাও'; }, flip = function(f) { return function() { g[f] = !g[f]; Cloud.db('in/' + k + '/gate.json', 'PUT', { b: !!g.b, m: !!g.m }).then(function() { paint(); showToast('✅ হয়েছে'); }, function(e) { g[f] = !g[f]; fail(e); }); }; };
     Cloud.db('in/' + k + '/gate.json').then(function(d) { g = d || {}; if (q('#own-m')) paint(); }).catch(fail); q('#own-m').onclick = flip('m'); q('#own-k').onclick = flip('b');
+  }
+  // অ্যাকাউন্ট ছাড়া খেলোয়াড় (মেহমান): দেখা ও মোছা
+  function drawGuest(b) {
+    var ds = days(7), ks = Object.keys(D.users).filter(function(k) { return !(D.users[k] || {}).u; }).sort(function(a, c) { return ((D.on[c] || {}).t || 0) - ((D.on[a] || {}).t || 0); });
+    b.innerHTML = '<p class="sheet-note">অ্যাকাউন্ট ছাড়া যারা খেলেছে। মুছলে তার তথ্য, সাত দিনের হিসাব আর অনলাইন তালিকা থেকে চলে যাবে। যে এখনো খেলছে, সে কিছুক্ষণ পরে আবার তালিকায় ফিরে আসতে পারে।</p>' + (ks.length ? '<div class="list-stack" id="own-l">' + ks.map(function(k) { var u = D.users[k] || {}, o = D.on[k] || {}, t = (D.day[0] || {})[k]; return '<div class="row-card col"><span><i class="dot' + (live(k) ? ' on' : '') + '"></i><b>' + escHtml(u.n || o.n || 'নাম নেই') + '</b> <small>অতিথি</small><br><small>' + ago(o.t) + ' · 🪙 ' + toBn(u.co || 0) + (t ? ' · আজ ' + mins(t) : '') + '</small></span><span class="bts"><button class="btn-action red" data-g="' + k + '">মুছো</button></span></div>'; }).join('') + '</div>' : '<p class="nm-q">কোনো অতিথি নেই</p>');
+    b.querySelectorAll('[data-g]').forEach(function(x) { x.onclick = function() {
+      var k = x.dataset.g, u = D.users[k] || {}; if (u.u) return fail(new Error('অ্যাকাউন্টওয়ালাকে এখানে মোছা যাবে না'));
+      if (!window.confirm((u.n || 'এই অতিথি') + '-কে মুছে ফেলবে?')) return;
+      var p = {}; p['users/' + k] = null; p['on/' + k] = null; D.day.forEach(function(d, i) { if (d && d[k] != null) p['day/' + ds[i] + '/' + k] = null; });
+      x.disabled = true; Cloud.db('.json', 'PATCH', p).then(function() { delete D.users[k]; delete D.on[k]; D.day.forEach(function(d) { if (d) delete d[k]; }); showToast('✅ মুছে ফেলা হয়েছে'); draw(); }, function(e) { x.disabled = false; fail(e); });
+    }; });
   }
   function drawBox(b) {
     var ks = Object.keys(D.box).sort().reverse(); b.innerHTML = ks.length ? '<div class="list-stack">' + ks.map(function(k) { var c = D.box[k]; return '<div class="row-card col"><span><b>' + escHtml(c.n || 'নাম নেই') + '</b> <small>' + (c.u ? '@' + escHtml(c.u) + ' · ' : '') + ago(c.t || c.at) + '</small><br>' + (c.k && c.k !== c.x ? '<small>' + escHtml(c.k) + '</small><br>' : '') + escHtml(c.x) + '<br><small>' + toBn(c.m || 0) + ' মিনিট খেলার পর · ' + escHtml(c.d || '') + '</small></span><span class="bts"><button class="btn-action blue" data-r="' + k + '">উত্তর দাও</button><button class="btn-action ghost" data-d="' + k + '">মুছো</button></span></div>'; }).join('') + '</div>' : '<p class="nm-q">কোনো অভিযোগ আসেনি</p>';
