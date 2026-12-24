@@ -7797,7 +7797,8 @@ var Robo = (function() {
   }
   /* --- জানালা --- */
   var SAY = ['সাতের নামতা বলো', 'একটা ধাঁধা দাও', 'তাজমহলে নিয়ে চলো', 'আকাশ নীল কেন?', 'বাঘের ডাক শোনাও', 'গল্প শোনাও', 'আজ কী বার?', '২৫ গুণ ৪ কত?'];
-  function line(w, t, src) { log.push([w, t, src]); if (log.length > 14) log.shift(); if (!pan) return; var l = pan.querySelector('.ch-log'); l.innerHTML = log.map(function(m) { return '<p class="ch-m ' + { u: 'me', r: '', i: 'inf' }[m[0]] + '">' + (m[0] === 'i' ? '' : '<b>' + (m[0] === 'u' ? 'তুমি' : 'নূরু') + '</b>') + escHtml(m[1]) + (m[2] ? '<small>' + escHtml(m[2]) + '</small>' : '') + '</p>'; }).join(''); l.scrollTop = l.scrollHeight; }
+  function line(w, t, src) { log.push([w, t, src]); if (log.length > 14) log.shift(); paint(); }
+  function paint() { if (!pan) return; var l = pan.querySelector('.ch-log'); l.innerHTML = log.map(function(m) { return '<p class="ch-m ' + { u: 'me', r: '', i: 'inf' }[m[0]] + '">' + (m[0] === 'i' ? '' : '<b>' + (m[0] === 'u' ? 'তুমি' : 'নূরু') + '</b>') + escHtml(m[1]) + (m[2] ? '<small>' + escHtml(m[2]) + '</small>' : '') + '</p>'; }).join(''); l.scrollTop = l.scrollHeight; }
   function heard(t) { var s = pan && pan.querySelector('.rb-s'); if (s) s.textContent = t; }
   function state2() { if (!pan) return; pan.dataset.st = R.st; pan.querySelector('.rb-s').textContent = { idle: 'মাইকে চাপ দিয়ে প্রশ্ন করো', listen: 'শুনছি, বলো…', think: 'ভাবছি…', talk: 'বলছি… থামাতে চাপ দাও' }[R.st]; }
   function send(t) {
@@ -7810,7 +7811,7 @@ var Robo = (function() {
       pan.querySelector('.close-btn').onclick = shut; pan.querySelector('.rb-mic').onclick = function() { if (R.st === 'listen') { voice = false; deaf(); R.st = 'idle'; state2(); } else if (R.st === 'talk') { hush(); R.st = 'idle'; state2(); } else listen(); }; pan.querySelector('form').onsubmit = function(e) { e.preventDefault(); voice = false; if (i.value.trim()) { send(i.value); i.value = ''; } }; pan.querySelectorAll('.ch-q button').forEach(function(b) { b.onclick = function() { voice = false; send(b.textContent); }; }); i.addEventListener('keydown', function(e) { e.stopPropagation(); if (e.key === 'Escape') shut(); });
       if (window.visualViewport) { var fit = function() { var v = window.visualViewport; pan.style.bottom = Math.max(0, window.innerHeight - v.height - v.offsetTop) + 'px'; }; visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); }
     }
-    pan.classList.add('on'); state2(); if (!log.length) { var h = 'আসসালামু আলাইকুম' + (save.player.name ? ', ' + save.player.name : '') + '! আমি নূরু। কী জানতে চাও?'; line('r', h); speak(h); } else if (!/আবার এলে/.test(pan.querySelector('.ch-log').lastElementChild.textContent)) line('i', 'আবার এলে! কী জানতে চাও?');
+    pan.classList.add('on'); state2(); paint(); if (!log.length) { var h = 'আসসালামু আলাইকুম' + (save.player.name ? ', ' + save.player.name : '') + '! আমি নূরু। কী জানতে চাও?'; line('r', h); speak(h); } else if (!/আবার এলে/.test(pan.querySelector('.ch-log').lastElementChild.textContent)) line('i', 'আবার এলে! কী জানতে চাও?');
   }
   function shut() { R.on = false; voice = false; hush(); deaf(); R.st = 'idle'; if (pan) { pan.classList.remove('on'); pan.querySelector('input').blur(); } }
   document.addEventListener('visibilitychange', function() { if (document.hidden && R.on) { hush(); deaf(); R.st = 'idle'; state2(); } });
