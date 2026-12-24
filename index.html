@@ -8366,10 +8366,10 @@ var Net = (function() {
   /* --- লেখা পাঠানো --- */
   var sent = [], log = [], unread = 0, box = null, feed = null, QUICK = ['আসসালামু আলাইকুম', 'এদিকে এসো', 'কোথায় তুমি?', 'চলো কাবা দেখি', 'সুন্দরবনে যাই', 'ট্রেনে ওঠো', 'দাঁড়াও', 'জাযাকাল্লাহ'];
   function say(t) { t = String(t || '').replace(/\s+/g, ' ').trim().slice(0, 120); if (!t) return false; if (!N.on) { showToast('আগে বন্ধুর সাথে রুমে ঢোকো'); return false; } if (plain) { showToast('Firebase Rules লেখা আটকে দিচ্ছে, তাই এখন লেখা যাবে না'); return false; } var id = Date.now(); if (sent.length && id <= sent[sent.length - 1][0]) id = sent[sent.length - 1][0] + 1; sent.push([id, t]); if (sent.length > 4) sent.shift(); next = Math.min(next, clock + .05); note('তুমি', t, 1); return true; }
-  function heard(p, t) { if (!t) return; note(p.name, t); playTone(880, .09, 'sine', .05, 1180); hush(p); var s = p.bub = createSignSprite(t.length > 34 ? t.slice(0, 33) + '…' : t, 'rgba(255,250,235,.96)', '#1f8a55', '#14302a'); s.scale.multiplyScalar(.6); s.position.y = 3.55; p.m.add(s); p.bubT = clock + 5 + t.length * .06; }
+  window.NGsay = say; window.NGid = N.id; function heard(p, t) { if (/^~a:/.test(t)) { window.NGheard && window.NGheard(p, t); return; } if (!t) return; note(p.name, t); playTone(880, .09, 'sine', .05, 1180); hush(p); var s = p.bub = createSignSprite(t.length > 34 ? t.slice(0, 33) + '…' : t, 'rgba(255,250,235,.96)', '#1f8a55', '#14302a'); s.scale.multiplyScalar(.6); s.position.y = 3.55; p.m.add(s); p.bubT = clock + 5 + t.length * .06; }
   function hush(p) { if (!p.bub) return; p.m.remove(p.bub); disposeObj(p.bub); p.bub = null; }
   function row(m) { return '<p class="ch-m' + (m[2] ? ' me' : '') + '"><b>' + escHtml(m[0]) + '</b>' + escHtml(m[1]) + '</p>'; }
-  function note(n, t, me) { log.push([n, t, me]); if (log.length > 40) log.shift(); if (box && box.classList.contains('on')) { draw(); return; } if (!me) { unread++; badge(); } feed = feed || el('div', 'xfeed', '', $id('explore-hud')); var e = el('div', 'xf-i', row([n, t, me]), feed); if (feed.children.length > 3) feed.firstChild.remove(); setTimeout(function() { e.classList.add('out'); setTimeout(function() { e.remove(); }, 500); }, 8000); }
+  function note(n, t, me) { if (/^~a:/.test(t)) return; log.push([n, t, me]); if (log.length > 40) log.shift(); if (box && box.classList.contains('on')) { draw(); return; } if (!me) { unread++; badge(); } feed = feed || el('div', 'xfeed', '', $id('explore-hud')); var e = el('div', 'xf-i', row([n, t, me]), feed); if (feed.children.length > 3) feed.firstChild.remove(); setTimeout(function() { e.classList.add('out'); setTimeout(function() { e.remove(); }, 500); }, 8000); }
   function badge() { var b = document.querySelector('.xs-chat'); if (!b) return; var i = b.querySelector('em') || el('em', '', '', b); i.textContent = unread ? toBn(Math.min(9, unread)) : ''; i.style.display = unread ? '' : 'none'; }
   function draw() { var l = box.querySelector('.ch-log'); l.innerHTML = log.length ? log.map(row).join('') : '<p class="sheet-note">এখনো কেউ কিছু লেখেনি। নিচের কথায় চাপ দাও, বা নিজে লেখো।</p>'; l.scrollTop = l.scrollHeight; }
   function chat() {
@@ -9074,7 +9074,79 @@ function withLoader(text, fn) {
         }
       });
     });
-  })();
+  /* ===== NG: account, friends, complaint, owner, robot, actions ===== */
+(function(){
+var DB='https://noorvillage-b5ea8-default-rtdb.asia-southeast1.firebasedatabase.app/';
+var me=null; try{me=JSON.parse(safeGetLS('ng_me'))}catch(e){}
+function api(p,m,b,q){return fetch(DB+p+'.json'+(q||''),{method:m||'GET',body:b===undefined?undefined:JSON.stringify(b),keepalive:m==='PUT'&&JSON.stringify(b).length<6e4}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
+function h(t){return escHtml(String(t))}
+function $(s){return document.querySelector(s)}
+function box(html){close();var d=document.createElement('div');d.id='ng-box';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#000a;display:flex;align-items:center;justify-content:center';d.innerHTML='<div style="background:#fffaeb;color:#14302a;border-radius:16px;padding:16px;width:min(92vw,360px);max-height:80vh;overflow:auto">'+html+'<button id="ng-x">বন্ধ</button></div>';document.body.appendChild(d);d.onkeydown=function(e){e.stopPropagation()};$('#ng-x').onclick=close}
+function close(){var d=$('#ng-box');if(d)d.remove()}
+var css=document.createElement('style');css.textContent='#ng-box input,#ng-box textarea{width:100%;box-sizing:border-box;padding:9px;margin:4px 0;font-size:16px}#ng-box button,.ng-b{padding:9px 12px;margin:4px 3px;border:0;border-radius:10px;background:#1f8a55;color:#fff;font-weight:700}.ng-b{position:fixed;z-index:9000}';document.head.appendChild(css);
+function btn(t,pos,fn){var b=document.createElement('button');b.className='ng-b';b.textContent=t;b.style.cssText=pos;b.onclick=fn;document.body.appendChild(b);return b}
+
+/* account + cloud save */
+function key(n,p){var E=new TextEncoder();return crypto.subtle.importKey('raw',E.encode(p),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:E.encode('noor:'+n),iterations:150000},k,256)}).then(function(a){return Array.from(new Uint8Array(a),function(x){return x.toString(16).padStart(2,'0')}).join('')})}
+function auth(isNew){var n=$('#ng-n').value.trim().toLowerCase(),p=$('#ng-p').value;if(!/^[a-z0-9_]{3,16}$/.test(n)||p.length<6)return showToast('নাম ৩-১৬ অক্ষর (a-z, 0-9), পাসওয়ার্ড কমপক্ষে ৬');
+ key(n,p).then(function(k){
+  if(isNew)return api('acc/'+n).then(function(x){if(x)return showToast('এই নাম আগে নেওয়া হয়েছে');return api('vault/'+k,'PUT',{save:JSON.stringify(save)}).then(function(){return api('acc/'+n,'PUT',{t:Date.now()})}).then(function(){done(n,k)})});
+  return api('vault/'+k).then(function(v){if(!v)return showToast('নাম বা পাসওয়ার্ড ভুল');safeSetLS('ng_me',JSON.stringify({n:n,k:k}));Object.assign(save,JSON.parse(v.save));persistSave();location.reload()})
+ }).catch(function(){showToast('সংযোগ হয়নি। ইন্টারনেট ও Firebase Rules দেখো')})}
+function done(n,k){me={n:n,k:k};safeSetLS('ng_me',JSON.stringify(me));beat();account()}
+function account(){
+ if(!me){box('<h3>👤 অ্যাকাউন্ট</h3><p>ইউজারনেম, অনলাইন অবস্থা ও গেমের অগ্রগতি সার্ভারে রাখা হয়।</p><input id="ng-n" placeholder="username"><input id="ng-p" type="password" placeholder="password"><button id="ng-in">লগইন</button><button id="ng-up">নতুন অ্যাকাউন্ট</button><br>');$('#ng-in').onclick=function(){auth(false)};$('#ng-up').onclick=function(){auth(true)};return}
+ var f=save.friends||[];
+ box('<h3>👤 '+h(me.n)+'</h3><input id="ng-f" placeholder="বন্ধুর username"><button id="ng-add">বন্ধু যোগ</button><div id="ng-fl"></div><button id="ng-out">লগআউট</button>');
+ $('#ng-add').onclick=function(){var n=$('#ng-f').value.trim().toLowerCase();if(!/^[a-z0-9_]{3,16}$/.test(n)||n===me.n||f.indexOf(n)>-1)return;api('acc/'+n).then(function(x){if(!x)return showToast('এমন কেউ নেই');save.friends=f.concat(n);persistSave();sync();account()})};
+ $('#ng-out').onclick=function(){sync();me=null;safeSetLS('ng_me','null');account()};
+ f.forEach(function(n){var r=document.createElement('p');$('#ng-fl').appendChild(r);api('on/'+n).then(function(o){r.textContent=(o&&Date.now()-o.t<90000?'🟢 ':'⚪ ')+n})})}
+function sync(){if(me)api('vault/'+me.k,'PUT',{save:JSON.stringify(save)}).catch(function(){})}
+function beat(){if(me&&!document.hidden){api('on/'+me.n,'PUT',{t:Date.now()}).catch(function(){});sync()}}
+btn('👤','left:8px;bottom:8px',account);setInterval(beat,30000);beat();
+if(me){var sk='ng_s_'+me.n,c=(+safeGetLS(sk)||0)+1;safeSetLS(sk,c);api('stats/'+me.n,'PUT',{plays:c,t:Date.now()}).catch(function(){})}
+
+/* complaint after 10 minutes of visible play */
+var sec=0,t=setInterval(function(){if(document.hidden||$('#ng-box')||++sec<600)return;clearInterval(t);box('<h3>📝 কোনো অভিযোগ আছে?</h3><textarea id="ng-c" rows="4" maxlength="500"></textarea><button id="ng-s">অভিযোগ জানান</button>');$('#ng-s').onclick=function(){var m=$('#ng-c').value.trim();if(!m)return;api('complaints/'+Date.now()+'_'+Math.random().toString(36).slice(2,7),'PUT',{n:me?me.n:'guest',m:m,t:Date.now()}).then(function(){close();showToast('ধন্যবাদ, পাঠানো হয়েছে')}).catch(function(){showToast('পাঠানো যায়নি')})};$('#ng-x').textContent='বাতিল'},1000);
+
+/* owner panel: hold the top-left corner 5s; the code lives only in Firebase Rules */
+var hold;addEventListener('pointerdown',function(e){if(e.clientX<50&&e.clientY<50)hold=setTimeout(owner,5000)},true);
+addEventListener('pointerup',function(){clearTimeout(hold)},true);
+function owner(){box('<input id="ng-k" type="password" inputmode="numeric"><button id="ng-go">OK</button><br>');$('#ng-go').onclick=function(){var q='?orderBy=%22%24key%22&limitToFirst='+(parseInt($('#ng-k').value,10)||1);
+ Promise.all(['acc','on','stats','complaints'].map(function(p){return api(p,'GET',undefined,q)})).then(function(r){var a=r.map(function(x){return x||{}}),on=Object.keys(a[1]).filter(function(n){return Date.now()-a[1][n].t<90000}),plays=0;for(var n in a[2])plays+=a[2][n].plays|0;
+ box('<h3>মালিক প্যানেল</h3><p>অ্যাকাউন্ট: '+Object.keys(a[0]).length+'<br>এখন অনলাইন: '+on.length+' ('+h(on.join(', '))+')<br>মোট খেলা: '+plays+'</p><h4>অভিযোগ</h4>'+Object.values(a[3]).reverse().map(function(c){return '<p><b>'+h(c.n)+'</b> ('+new Date(+c.t).toLocaleString()+')<br>'+h(c.m)+'</p>'}).join(''))}).catch(close)}}
+
+/* robot near school */
+var RX=-4.5,RZ=33,bot;
+function answer(q){var s=q.replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)}),m=s.match(/(-?[\d.]+)\s*([-+*/x×÷]|যোগ|বিয়োগ|গুণ|ভাগ)\s*(-?[\d.]+)/);
+ if(m){var a=+m[1],b=+m[3],o=m[2];return Promise.resolve('উত্তর '+toBnDec(+(/[+]|যোগ/.test(o)?a+b:/-|বিয়োগ/.test(o)?a-b:/[*x×]|গুণ/.test(o)?a*b:a/b).toFixed(4)))}
+ if(/কয়টা|সময়/.test(q))return Promise.resolve('এখন '+new Date().toLocaleTimeString('bn-BD'));
+ var term=q.replace(/[?।]|(^| )(কী|কি|কে|কাকে|বলে|কোথায়|সম্পর্কে|বলো|কাকে বলে)(?= |$|[?।])/g,' ').trim();
+ return fetch('https://bn.wikipedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&exsentences=2&gsrsearch='+encodeURIComponent(term)).then(function(r){return r.json()}).then(function(j){return Object.values(j.query.pages)[0].extract||'এটা আমি জানি না'}).catch(function(){return 'এটার উত্তর আমি খুঁজে পাইনি'})}
+function reply(q){if(!q.trim())return;$('#ng-a').textContent='ভাবছি…';answer(q).then(function(a){var el=$('#ng-a');if(!el)return;el.textContent=a;if(window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(a);u.lang='bn-BD';speechSynthesis.speak(u)}})}
+function ask(){box('<h3>🤖 রোবট</h3><button id="ng-m">🎙️ বলো</button><input id="ng-q" placeholder="অথবা প্রশ্ন লেখো"><button id="ng-ok">জিজ্ঞেস</button><p id="ng-a"></p>');$('#ng-ok').onclick=function(){reply($('#ng-q').value)};
+ $('#ng-m').onclick=function(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return showToast('এই ফোনে ভয়েস শোনা যায় না, লিখে জিজ্ঞেস করো');var r=new R();r.lang='bn-BD';r.onresult=function(e){var q=e.results[0][0].transcript;$('#ng-q').value=q;reply(q)};r.onerror=function(){showToast('শোনা যায়নি, মাইকের অনুমতি দেখো')};r.start()}}
+function mkBot(){bot=new THREE.Group();function p(g,c,x,y){var m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,0);bot.add(m)}
+ p(new THREE.BoxGeometry(.9,1,.6),0x3b82f6,0,1);p(new THREE.BoxGeometry(.7,.55,.55),0xd1d5db,0,1.85);p(new THREE.SphereGeometry(.1,8,8),0xfde047,0,2.3);
+ [-.18,.18].forEach(function(x){var e=new THREE.Mesh(new THREE.SphereGeometry(.08,8,8),new THREE.MeshBasicMaterial({color:0x06b6d4}));e.position.set(x,1.9,.3);bot.add(e)});
+ [-.25,.25].forEach(function(x){p(new THREE.BoxGeometry(.25,.5,.25),0x475569,x,.25)});bot.position.set(RX,0,RZ);bot.rotation.y=-Math.PI/2}
+
+/* friend actions */
+var AC={shake:['🤝 হ্যান্ডশেক','🤝'],hug:['🫂 কোলাকুলি','🫂'],five:['🙌 হাই ফাইভ','🙌'],dance:['💃 নাচ','🎶'],kick:['🦵 লাথি','💥'],push:['🫸 ধাক্কা','😵']},anim=null,near=null,wrapped;
+function play(type,other,iAm){if(!heroGroup||!other)return;var victim=(type==='kick'||type==='push')&&!iAm;anim={t:performance.now(),type:type,v:victim,o:other};showToast(AC[type][1]+' '+AC[type][0]);
+ if(!wrapped){wrapped=true;var R=renderer.render.bind(renderer);renderer.render=function(sc,cam){var a=anim,k=a?(performance.now()-a.t)/1400:1;if(k>=1){anim=null;return R(sc,cam)}
+  var w=Math.sin(k*Math.PI),b=heroBody,y=b.position.y,z=b.position.z,rx=b.rotation.x,ry=b.rotation.y;
+  if(a.type==='dance'){b.position.y+=Math.abs(Math.sin(k*19))*.4;b.rotation.y+=k*6.283}else if(a.v){b.rotation.x-=w*(a.type==='push'?1.4:.7);b.position.z-=w*.8}else{b.position.z+=w*(a.type==='hug'?.7:.4);b.rotation.x+=w*(a.type==='kick'?-.35:.25);if(a.type==='five')b.position.y+=w*.6}
+  R(sc,cam);b.position.y=y;b.position.z=z;b.rotation.x=rx;b.rotation.y=ry}}}
+window.NGheard=function(p,t){var x=t.split(':');if(AC[x[1]]&&x[2]===NGid)play(x[1],p,false)};
+var bar=document.createElement('div');bar.style.cssText='position:fixed;left:4px;right:4px;bottom:120px;z-index:8000;text-align:center;display:none';document.body.appendChild(bar);
+Object.keys(AC).forEach(function(k){var b=document.createElement('button');b.textContent=AC[k][0];b.style.cssText='margin:2px;padding:7px 9px;border:0;border-radius:10px;background:#fffaeb;font-weight:700';b.onclick=function(){if(!near||anim)return;NGsay('~a:'+k+':'+near);play(k,Net.peers[near],true)};bar.appendChild(b)});
+var rb=btn('🤖 রোবটকে জিজ্ঞেস করো','left:50%;transform:translateX(-50%);bottom:70px;display:none',ask);
+setInterval(function(){var ex=state.screen==='explore'&&typeof scene!=='undefined'&&!!scene;if(ex&&!bot){mkBot();scene.add(bot)}if(bot)bot.visible=ex;
+ rb.style.display=ex&&Math.hypot(expState.x-RX,expState.z-RZ)<6?'':'none';near=null;
+ if(ex&&Net.on)Object.keys(Net.peers).some(function(k){var p=Net.peers[k];if(Math.hypot(p.x-expState.x,p.z-expState.z)<4){near=k;return true}});bar.style.display=near?'':'none'},400);
+})();
+})();
   </script>
 <script>if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function() {});</script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
