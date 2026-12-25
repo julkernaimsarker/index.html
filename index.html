@@ -8863,20 +8863,33 @@ var Own = (function() {
   // একজন খেলোয়াড়: বার্তা, কয়েন, বন্ধ রাখা
   function person(k, re) {
     var u = D.users[k] || {}, b = q('#own-b'), g = {}; b.innerHTML = '<div class="room-big"><small>' + (u.u ? '@' + escHtml(u.u) : 'অতিথি') + ' · লেভেল ' + toBn(u.lv || 1) + ' · 🪙 ' + toBn(u.co || 0) + '</small><b class="low">' + escHtml(u.n || 'নাম নেই') + '</b><button class="btn-action ghost" id="own-bk">ফিরে যাও</button></div>' + (re ? '<p class="sheet-note">অভিযোগ: ' + escHtml(re) + '</p>' : '') + '<label class="xlab" for="own-x">তাকে লিখে পাঠাও</label><textarea class="xin" id="own-x" rows="3" maxlength="300"></textarea><div class="fr-row" style="margin-top:8px"><input class="xin asis" id="own-c" type="number" inputmode="numeric" min="0" max="100000" placeholder="কয়েন দিলে সংখ্যা লেখো" aria-label="কয়েন"><button class="btn-action" id="own-s">পাঠাও</button></div><p class="nm-err" role="alert"></p><div class="dn-row"><button class="btn-action ghost" id="own-m">আনছি…</button><button class="btn-action red" id="own-k">আনছি…</button></div><p class="sheet-note">চুপ রাখলে সে লেখা বা কথা পাঠাতে পারবে না। আটকালে বন্ধুর রুমে ঢুকতেই পারবে না, একা খেলতে পারবে।</p>';
-    q('#own-bk').onclick = draw; q('#own-s').onclick = function() { var x = q('#own-x').value.trim(), c = clamp(parseInt(q('#own-c').value, 10) || 0, 0, 100000); if (!x && !c) { q('.nm-err').textContent = 'কিছু লেখো বা কয়েন দাও'; return; } this.disabled = true; Cloud.db('in/' + k + '/say.json', 'POST', { x: x, c: c, t: { '.sv': 'timestamp' } }).then(function() { showToast('✅ পাঠানো হয়েছে, গেম খুললেই পাবে'); draw(); }, function(e) { q('#own-s').disabled = false; fail(e); }); };
+    q('#own-bk').onclick = draw;
+    if (u.u) { b.querySelector('.room-big').insertAdjacentHTML('afterend', '<div class="room-big" style="margin-top:10px"><small>এই অ্যাকাউন্টের ID</small><b class="low" style="font-size:12px;word-break:break-all">' + escHtml(k) + '</b></div><label class="xlab" for="own-del">মুছতে চাইলে নিচে লেখো: @' + escHtml(u.u) + '</label><input class="xin asis" id="own-del" autocomplete="off" aria-label="অ্যাকাউন্ট নাম নিশ্চিত করো"><button class="btn-action red" id="own-acc-del" style="margin-top:8px;width:100%">অ্যাকাউন্ট মুছে ফেলো</button>'); q('#own-acc-del').onclick = function() { if (q('#own-del').value.trim() !== u.u) return showToast('⚠️ নাম মেলেনি, আবার লেখো'); if (!window.confirm('@' + u.u + ' অ্যাকাউন্ট আর সেভ পুরোপুরি মুছে যাবে। নিশ্চিত?')) return; removeAcc(k, u); }; } q('#own-s').onclick = function() { var x = q('#own-x').value.trim(), c = clamp(parseInt(q('#own-c').value, 10) || 0, 0, 100000); if (!x && !c) { q('.nm-err').textContent = 'কিছু লেখো বা কয়েন দাও'; return; } this.disabled = true; Cloud.db('in/' + k + '/say.json', 'POST', { x: x, c: c, t: { '.sv': 'timestamp' } }).then(function() { showToast('✅ পাঠানো হয়েছে, গেম খুললেই পাবে'); draw(); }, function(e) { q('#own-s').disabled = false; fail(e); }); };
     var paint = function() { q('#own-m').textContent = g.m ? 'আবার লিখতে দাও' : 'চুপ রাখো'; q('#own-k').textContent = g.b ? 'আবার খেলতে দাও' : 'আটকাও'; }, flip = function(f) { return function() { g[f] = !g[f]; Cloud.db('in/' + k + '/gate.json', 'PUT', { b: !!g.b, m: !!g.m }).then(function() { paint(); showToast('✅ হয়েছে'); }, function(e) { g[f] = !g[f]; fail(e); }); }; };
     Cloud.db('in/' + k + '/gate.json').then(function(d) { g = d || {}; if (q('#own-m')) paint(); }).catch(fail); q('#own-m').onclick = flip('m'); q('#own-k').onclick = flip('b');
   }
-  // অ্যাকাউন্ট ছাড়া খেলোয়াড় (মেহমান): দেখা ও মোছা
+  // মেহমান (অ্যাকাউন্ট ছাড়া): আলাদা তালিকা, প্রতিটার ID, এক ক্লিকে মোছা, আর সবাইকে একসাথে মোছার বোতাম
+  function delRows(keys) {
+    var ds = days(7), p = {};
+    keys.forEach(function(k) { p['users/' + k] = null; p['on/' + k] = null; D.day.forEach(function(d, i) { if (d && d[k] != null) p['day/' + ds[i] + '/' + k] = null; }); });
+    return Cloud.db('.json', 'PATCH', p).then(function() { keys.forEach(function(k) { delete D.users[k]; delete D.on[k]; }); D.day.forEach(function(d) { if (d) keys.forEach(function(k) { delete d[k]; }); }); });
+  }
   function drawGuest(b) {
     var ds = days(7), ks = Object.keys(D.users).filter(function(k) { return !(D.users[k] || {}).u; }).sort(function(a, c) { return ((D.on[c] || {}).t || 0) - ((D.on[a] || {}).t || 0); });
-    b.innerHTML = '<p class="sheet-note">অ্যাকাউন্ট ছাড়া যারা খেলেছে। মুছলে তার তথ্য, সাত দিনের হিসাব আর অনলাইন তালিকা থেকে চলে যাবে। যে এখনো খেলছে, সে কিছুক্ষণ পরে আবার তালিকায় ফিরে আসতে পারে।</p>' + (ks.length ? '<div class="list-stack" id="own-l">' + ks.map(function(k) { var u = D.users[k] || {}, o = D.on[k] || {}, t = (D.day[0] || {})[k]; return '<div class="row-card col"><span><i class="dot' + (live(k) ? ' on' : '') + '"></i><b>' + escHtml(u.n || o.n || 'নাম নেই') + '</b> <small>অতিথি</small><br><small>' + ago(o.t) + ' · 🪙 ' + toBn(u.co || 0) + (t ? ' · আজ ' + mins(t) : '') + '</small></span><span class="bts"><button class="btn-action red" data-g="' + k + '">মুছো</button></span></div>'; }).join('') + '</div>' : '<p class="nm-q">কোনো অতিথি নেই</p>');
+    b.innerHTML = '<p class="sheet-note">অ্যাকাউন্ট ছাড়া যারা খেলেছে। মুছলে তার তথ্য, সাত দিনের হিসাব আর অনলাইন তালিকা থেকে চলে যাবে। যে এখনো খেলছে, সে কিছুক্ষণ পরে আবার ফিরে আসতে পারে।</p>' +
+      (ks.length ? '<button class="btn-action red" id="g-all" style="width:100%;margin-bottom:10px">সব মেহমান মুছো (' + toBn(ks.length) + ' জন)</button><div class="list-stack" id="own-l">' + ks.map(function(k) { var u = D.users[k] || {}, o = D.on[k] || {}, t = (D.day[0] || {})[k]; return '<div class="row-card col"><span><i class="dot' + (live(k) ? ' on' : '') + '"></i><b>' + escHtml(u.n || o.n || 'নাম নেই') + '</b> <small>অতিথি</small><br><small>ID: ' + escHtml(k) + '</small><br><small>' + ago(o.t) + ' · 🪙 ' + toBn(u.co || 0) + (t ? ' · আজ ' + mins(t) : '') + '</small></span><span class="bts"><button class="btn-action red" data-g="' + k + '">মুছো</button></span></div>'; }).join('') + '</div>' : '<p class="nm-q">কোনো অতিথি নেই</p>');
+    var all = q('#g-all'); if (all) all.onclick = function() { if (!window.confirm(toBn(ks.length) + ' জন মেহমানকে মুছে ফেলবে? এটা ফেরানো যাবে না।')) return; all.disabled = true; delRows(ks).then(function() { showToast('✅ সব মেহমান মুছে ফেলা হয়েছে'); draw(); }, function(e) { all.disabled = false; fail(e); }); };
     b.querySelectorAll('[data-g]').forEach(function(x) { x.onclick = function() {
-      var k = x.dataset.g, u = D.users[k] || {}; if (u.u) return fail(new Error('অ্যাকাউন্টওয়ালাকে এখানে মোছা যাবে না'));
-      if (!window.confirm((u.n || 'এই অতিথি') + '-কে মুছে ফেলবে?')) return;
-      var p = {}; p['users/' + k] = null; p['on/' + k] = null; D.day.forEach(function(d, i) { if (d && d[k] != null) p['day/' + ds[i] + '/' + k] = null; });
-      x.disabled = true; Cloud.db('.json', 'PATCH', p).then(function() { delete D.users[k]; delete D.on[k]; D.day.forEach(function(d) { if (d) delete d[k]; }); showToast('✅ মুছে ফেলা হয়েছে'); draw(); }, function(e) { x.disabled = false; fail(e); });
+      var k = x.dataset.g, u = D.users[k] || {}; if (u.u) return showToast('এটা অ্যাকাউন্ট, সেটা খেলোয়াড় তালিকা থেকে মোছো');
+      if (!window.confirm((u.n || 'এই অতিথি') + ' (ID: ' + k + ') কে মুছে ফেলবে?')) return;
+      x.disabled = true; delRows([k]).then(function() { showToast('✅ মুছে ফেলা হয়েছে'); draw(); }, function(e) { x.disabled = false; fail(e); });
     }; });
+  }
+  // অ্যাকাউন্ট মোছা: শুধু নাম মিললে, আর নিশ্চিত হলে
+  function removeAcc(k, u) {
+    var p = {}, ds = days(7); p['users/' + k] = null; p['on/' + k] = null; p['saves/' + k] = null; if (u.u) p['names/' + u.u] = null;
+    D.day.forEach(function(d, i) { if (d && d[k] != null) p['day/' + ds[i] + '/' + k] = null; });
+    Cloud.db('.json', 'PATCH', p).then(function() { delete D.users[k]; delete D.on[k]; D.day.forEach(function(d) { if (d) delete d[k]; }); showToast('✅ অ্যাকাউন্ট মুছে ফেলা হয়েছে'); draw(); }, fail);
   }
   function drawBox(b) {
     var ks = Object.keys(D.box).sort().reverse(); b.innerHTML = ks.length ? '<div class="list-stack">' + ks.map(function(k) { var c = D.box[k]; return '<div class="row-card col"><span><b>' + escHtml(c.n || 'নাম নেই') + '</b> <small>' + (c.u ? '@' + escHtml(c.u) + ' · ' : '') + ago(c.t || c.at) + '</small><br>' + (c.k && c.k !== c.x ? '<small>' + escHtml(c.k) + '</small><br>' : '') + escHtml(c.x) + '<br><small>' + toBn(c.m || 0) + ' মিনিট খেলার পর · ' + escHtml(c.d || '') + '</small></span><span class="bts"><button class="btn-action blue" data-r="' + k + '">উত্তর দাও</button><button class="btn-action ghost" data-d="' + k + '">মুছো</button></span></div>'; }).join('') + '</div>' : '<p class="nm-q">কোনো অভিযোগ আসেনি</p>';
@@ -9841,10 +9854,10 @@ function turnLoop(now) {
 var Race = (function() {
   var code = '', host = false, poll = 0, tapN = 0, lastPush = 0, phase = 'idle', last = null, busy = false, lastRoll = 0, kind = 'tap', icon = '🏃', pickKind = 'tap', pickIcon = '🏃';
   var SL = { 3: 11, 9: 22, 18: 27, 16: 6, 24: 10, 28: 19 }; // সিঁড়ি (উপরে) আর সাপ (নিচে)
-  var GOAL = 30, ICONS = [['🏎️', 'গাড়ি'], ['🐎', 'ঘোড়া'], ['🏃', 'দৌড়']];
+  var MAXP = 10, GOAL = 30, ICONS = [['🏎️', 'গাড়ি'], ['🐎', 'ঘোড়া'], ['🏃', 'দৌড়']];
   function rnd() { var s = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', o = ''; for (var i = 0; i < 6; i++) o += s[Math.random() * s.length | 0]; return o; }
   function me() { return Cloud.uid || ''; }
-  function ok() { if (!Cloud.on || !Cloud.uid) { showToast('🏃 আগে অনলাইনে আসো (খেলা চালু করো)'); return false; } return true; }
+  function ok() { if (!Cloud.acc) { showToast('🎲 বন্ধুর খেলা খেলতে অ্যাকাউন্ট লাগবে'); return false; } if (!Cloud.on || !Cloud.uid) { showToast('🏃 আগে অনলাইনে আসো (খেলা চালু করো)'); return false; } return true; }
   function q(s) { return document.querySelector('#modal-race ' + s); }
   function err(m) { var e = q('.nm-err'); if (e) e.textContent = m; }
   function fail(e) { showToast('⚠️ ' + (Cloud.why ? Cloud.why(e) : 'সমস্যা হয়েছে')); }
@@ -9852,7 +9865,7 @@ var Race = (function() {
   function draw() {
     var b = q('#race-b'); if (!b) return;
     if (!code) {
-      b.innerHTML = '<p class="sheet-note">একজন খেলা বানাবে, বাকিরা কোড লিখে যোগ দেবে। ২-৪ জন খেলতে পারবে।</p>' +
+      b.innerHTML = '<p class="sheet-note">একজন খেলা বানাবে, বাকিরা কোড লিখে যোগ দেবে। ২ থেকে ১০ জন একসাথে খেলতে পারবে।</p>' +
         '<div class="tab-row">' + [['tap', 'টেপ-দৌড়'], ['dice', 'পাশা-দৌড়']].map(function(x) { return '<button class="tab-btn' + (pickKind === x[0] ? ' active' : '') + '" data-k="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
         (pickKind === 'tap' ? '<div class="tab-row">' + ICONS.map(function(x) { return '<button class="tab-btn' + (pickIcon === x[0] ? ' active' : '') + '" data-i="' + x[0] + '">' + x[0] + ' ' + x[1] + '</button>'; }).join('') + '</div>' : '') +
         '<button class="btn-action" id="race-new">নতুন খেলা বানাও</button>' +
@@ -9867,8 +9880,8 @@ var Race = (function() {
     var maxC = 1; ps.forEach(function(k) { maxC = Math.max(maxC, (r.p[k] || {}).c || 0); });
     var list = ps.map(function(k, i) { var p = r.p[k] || {}, mine = k === me(), turnOn = r.kind === 'dice' && r.turn === k, pct = r.kind === 'dice' ? Math.min(100, (p.c || 0) / GOAL * 100) : Math.min(100, (p.c || 0) / maxC * 100), ic = r.kind === 'dice' ? '🎲' : (r.icon || '🏃'); return '<div class="row-card col"><span><b>' + (mine ? '👉 ' : '') + escHtml(p.n || 'নাম নেই') + '</b>' + (turnOn && st === 1 ? ' <small>(পালা এখন)</small>' : '') + '</span><span><b>' + toBn(p.c || 0) + '</b>' + (r.kind === 'dice' ? '/' + toBn(GOAL) : ' টেপ') + '</span><div style="height:14px;border-radius:8px;background:#0f2e22;margin-top:6px;position:relative"><div style="height:14px;border-radius:8px;background:#22c55e;width:' + pct.toFixed(1) + '%;transition:width .4s"></div><span style="position:absolute;top:-6px;left:calc(' + pct.toFixed(1) + '% - 10px);font-size:18px">' + ic + '</span></div></div>'; }).join('');
     var msg, action = '';
-    if (st === 0) msg = 'অপেক্ষা করছে… সবাই আসলে host শুরু করবে।';
-    else if (st === 2) msg = 'শেষ! ' + winnerText(r);
+    if (st === 0) msg = 'খেলোয়াড় ' + toBn(ps.length) + '/' + toBn(MAXP) + '। সবাই আসলে host শুরু করবে।';
+    else if (st === 2) { msg = '🏆 খেলা শেষ! ' + winnerText(r); action = '<button class="btn-action blue" id="race-again" style="width:100%;margin-top:8px">🔁 আবার খেলো</button>'; }
     else if (r.kind === 'dice') {
       var mine = r.turn === me();
       msg = mine ? 'তোমার পালা! পাশা ফেলো।' : 'অন্যের পালা অপেক্ষা করো।';
@@ -9879,6 +9892,7 @@ var Race = (function() {
       if (phase === 'run') action = '<button class="btn-action red" id="race-tap" style="font-size:28px;padding:26px;width:100%">' + (r.icon || '🏃') + ' টেপ! <span id="race-n">' + toBn(tapN) + '</span></button>';
     }
     b.innerHTML = '<div class="room-big"><small>খেলার কোড</small><b class="low">' + code + '</b><small>' + title + '</small></div><p class="sheet-note">' + msg + '</p>' + action + '<div class="list-stack" style="margin-top:10px">' + list + '</div>' + (host && st === 0 ? '<button class="btn-action" id="race-go" style="margin-top:10px">শুরু করো</button>' : '') + '<p class="nm-err" role="alert"></p>';
+    if (q('#race-again')) q('#race-again').onclick = again;
     if (q('#race-go')) q('#race-go').onclick = start; if (q('#race-tap')) q('#race-tap').onclick = tap; if (q('#race-roll')) q('#race-roll').onclick = roll;
   }
   function winnerText(r) { var ps = players(r).map(function(k) { return r.p[k] || {}; }).sort(function(a, c) { return (c.c || 0) - (a.c || 0); }); return ps.length ? 'জিতেছে: ' + escHtml(ps[0].n || '') : ''; }
@@ -9891,7 +9905,7 @@ var Race = (function() {
     Cloud.db('races/' + c + '.json').then(function(r) {
       if (!r) return err('এই কোডে কোনো খেলা নেই');
       if (r.st !== 0) return err('এই খেলা শুরু হয়ে গেছে');
-      if (players(r).length >= 4 && !(r.p && r.p[me()])) return err('এই খেলায় আর জায়গা নেই (সর্বোচ্চ ৪ জন)');
+      if (players(r).length >= MAXP && !(r.p && r.p[me()])) return err('এই খেলায় আর জায়গা নেই (সর্বোচ্চ ' + toBn(MAXP) + ' জন)');
       code = c; host = false; return Cloud.db('races/' + c + '/p/' + me() + '.json', 'PUT', { n: save.player.name || 'খেলোয়াড়', c: 0 }).then(begin);
     }).catch(fail);
   }
@@ -9924,6 +9938,10 @@ var Race = (function() {
     setTimeout(refresh, 1200);
     if (host) setTimeout(function() { Cloud.db('races/' + code + '/st.json', 'PUT', 2).catch(function() {}); }, 1800);
   }
+  function again() {
+    if (!last || last.st !== 2) return; phase = 'idle'; tapN = 0; lastRoll = 0;
+    Cloud.db('races/' + code + '.json', 'PATCH', { st: 0, turn: null }).then(function() { return Cloud.db('races/' + code + '/p/' + me() + '/c.json', 'PUT', 0); }).then(refresh, fail);
+  }
   function roll() {
     if (busy || !last || last.turn !== me() || last.st !== 1) return; busy = true; phase = 'busy';
     var r = 1 + (Math.random() * 6 | 0), pos = Math.min(GOAL, ((last.p[me()] || {}).c || 0) + r), ps = players(last), next = ps[(ps.indexOf(me()) + 1) % ps.length];
@@ -9942,7 +9960,98 @@ var Race = (function() {
   }
   return { open: open, btn: btn };
 })();
-(function() { function loop() { requestAnimationFrame(loop); var b = Race.btn(); var on = typeof state !== 'undefined' && state.screen === 'home' && typeof Cloud !== 'undefined' && Cloud.on; b.style.display = on ? 'block' : 'none'; } requestAnimationFrame(loop); })();
+(function() { function loop() { requestAnimationFrame(loop); var b = Race.btn(); var on = typeof state !== 'undefined' && state.screen === 'home' && typeof Cloud !== 'undefined' && Cloud.on && Cloud.acc; b.style.display = on ? 'block' : 'none'; } requestAnimationFrame(loop); })();
+
+/* ===== দোকান: আতশবাজি (কয়েন দিয়ে কিনে জ্বালানো), উপহার আর বন্ধুকে মজার ইমোজি ===== */
+var Shop = (function() {
+  var FW = { ful: { n: 'ফুলঝুরি', i: '🎇', p: 40, c: ['#fde047', '#f97316', '#fff7ed'], k: 'spark' }, tub: { n: 'তুবড়ি', i: '🧨', p: 60, c: ['#f472b6', '#a78bfa', '#38bdf8'], k: 'burst' }, rocket: { n: 'রকেট', i: '🚀', p: 100, c: ['#f43f5e', '#facc15', '#34d399'], k: 'rocket' } };
+  var GIFT = { balloon: { n: 'বেলুন', i: '🎈', p: 20 }, ball: { n: 'বল', i: '⚽', p: 30 }, horse: { n: 'ঘোড়া', i: '🐎', p: 80 }, flower: { n: 'ফুল', i: '🌸', p: 15 } };
+  var EMO = { smile: { n: 'মুচকি হাসি', i: '🙂' }, wink: { n: 'চোখ টিপি', i: '😉' }, joke: { n: 'ঠাট্টা', i: '🤣' } };
+  var seen = {}, pollT = 0, friendsCache = null;
+  function inv() { save.inv = save.inv || {}; return save.inv; }
+  function q(s) { return document.querySelector('#modal-shop ' + s); }
+  function fail(m) { showToast(m); }
+  function buy(id) {
+    var it = FW[id] || GIFT[id]; if (!it) return;
+    if ((save.coins || 0) < it.p) return fail('🪙 কয়েন কম, আরো খেলো');
+    save.coins -= it.p; inv()[id] = (inv()[id] || 0) + 1; persistSave(); showToast('✅ ' + it.n + ' কেনা হলো'); draw();
+  }
+  // আতশবাজি জ্বালানো: স্ক্রিনে কণা ছড়ানো
+  function fire(id) {
+    var f = FW[id]; if (!f || !inv()[id]) return fail('আগে কিনে নাও');
+    inv()[id]--; persistSave(); draw();
+    var cv = document.createElement('canvas'); cv.width = innerWidth; cv.height = innerHeight;
+    cv.setAttribute('style', 'position:fixed;inset:0;z-index:300;pointer-events:none;width:100vw;height:100vh');
+    document.body.appendChild(cv); var x = cv.getContext('2d'), P = [], t0 = performance.now(), cx = innerWidth * (.3 + Math.random() * .4), cy = innerHeight * (.25 + Math.random() * .2);
+    var n = f.k === 'spark' ? 60 : f.k === 'burst' ? 110 : 140;
+    for (var i = 0; i < n; i++) { var a = Math.random() * Math.PI * 2, v = (f.k === 'rocket' ? 2 : 4) + Math.random() * (f.k === 'spark' ? 2 : 6); P.push({ x: cx, y: f.k === 'rocket' ? innerHeight : cy, vx: Math.cos(a) * v * (f.k === 'spark' ? .5 : 1), vy: Math.sin(a) * v - (f.k === 'rocket' ? 6 : 0), c: f.c[i % f.c.length], l: 1 }); }
+    (function step(now) {
+      var el = (now - t0) / 1000; x.clearRect(0, 0, cv.width, cv.height);
+      P.forEach(function(p) { p.x += p.vx; p.y += p.vy; p.vy += .08; p.l = Math.max(0, 1 - el / 2.6); x.globalAlpha = p.l; x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, f.k === 'spark' ? 2.2 : 3.2, 0, 6.283); x.fill(); });
+      if (el < 2.8) requestAnimationFrame(step); else cv.remove();
+    })(t0);
+  }
+  // বন্ধুকে উপহার বা ইমোজি পাঠানো (শুধু অ্যাকাউন্ট)
+  function send(friendUid, kind, id) {
+    if (!Cloud.acc) return fail('বন্ধুকে পাঠাতে অ্যাকাউন্ট লাগবে');
+    if (kind === 'gift') { if (!inv()[id]) return fail('আগে কিনে নাও'); }
+    var gid = Math.random().toString(36).slice(2, 12);
+    Cloud.db('in/' + friendUid + '/gifts/' + gid + '.json', 'PUT', { f: Cloud.uid, n: save.player.name || 'বন্ধু', k: kind, id: id, t: Cloud.now() }).then(function() {
+      if (kind === 'gift') { inv()[id]--; persistSave(); }
+      showToast('📨 পাঠানো হয়েছে'); draw();
+    }, function(e) { fail('পাঠানো গেল না: ' + (Cloud.why ? Cloud.why(e) : '')); });
+  }
+  // ইনবক্সের উপহার দেখানো
+  function show(g) {
+    var it = g.k === 'gift' ? GIFT[g.id] : EMO[g.id]; if (!it) return;
+    var d = document.createElement('div'); d.setAttribute('style', 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:310;background:#fffbeb;color:#14532d;padding:14px 18px;border-radius:18px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3);text-align:center;transition:opacity .5s');
+    d.innerHTML = '<div style="font-size:44px">' + it.i + '</div>' + escHtml(g.n || 'বন্ধু') + ' তোমাকে ' + (g.k === 'gift' ? it.n + ' উপহার' : it.n + ' দিয়েছে');
+    document.body.appendChild(d); setTimeout(function() { d.style.opacity = '0'; setTimeout(function() { d.remove(); }, 600); }, 3200);
+  }
+  function poll() {
+    if (!Cloud.acc || !Cloud.uid) return Promise.resolve();
+    return Cloud.db('in/' + Cloud.uid + '/gifts.json').then(function(all) {
+      Object.keys(all || {}).forEach(function(k) { var g = all[k]; if (!g || seen[k]) return; seen[k] = 1; show(g); Cloud.db('in/' + Cloud.uid + '/gifts/' + k + '.json', 'DELETE').catch(function() {}); });
+    }).catch(function() {});
+  }
+  function friendsList() {
+    if (!Cloud.acc) return Promise.resolve([]);
+    return Cloud.db('fr/' + Cloud.uid + '.json').then(function(f) {
+      var ks = Object.keys(f || {}); return Promise.all(ks.map(function(k) { return Cloud.db('users/' + k + '/n.json').then(function(n) { return { id: k, n: n || 'বন্ধু' }; }).catch(function() { return { id: k, n: 'বন্ধু' }; }); }));
+    }).catch(function() { return []; });
+  }
+  function draw() {
+    var b = q('#shop-b'); if (!b) return;
+    var cards = function(obj, kind) { return Object.keys(obj).map(function(id) { var it = obj[id], have = inv()[id] || 0; return '<div class="row-card"><span><b>' + it.i + ' ' + it.n + '</b> <small>' + toBn(it.p) + ' 🪙 · আছে ' + toBn(have) + '</small></span><span class="bts">' + '<button class="btn-action blue" data-buy="' + id + '">কেনো</button>' + (kind === 'fw' && have ? '<button class="btn-action red" data-fire="' + id + '">জ্বালাও</button>' : '') + (kind === 'gift' && have ? '<button class="btn-action" data-gift="' + id + '">বন্ধুকে</button>' : '') + '</span></div>'; }).join(''); };
+    b.innerHTML = '<div class="room-big"><small>তোমার কয়েন</small><b class="low">🪙 ' + toBn(save.coins || 0) + '</b></div>' +
+      '<p class="sheet-note">🎆 আতশবাজি (জ্বালালে আকাশে আলো ছড়াবে)</p><div class="list-stack">' + cards(FW, 'fw') + '</div>' +
+      '<p class="sheet-note">🎁 উপহার (কিনে বন্ধুকে দাও)</p><div class="list-stack">' + cards(GIFT, 'gift') + '</div>' +
+      '<p class="sheet-note">😄 বন্ধুকে মজার ইমোজি (বিনা খরচে)</p><div class="list-stack" id="sh-emo">' + Object.keys(EMO).map(function(id) { return '<button class="btn-action" style="margin:4px" data-emo="' + id + '">' + EMO[id].i + ' ' + EMO[id].n + '</button>'; }).join('') + '</div>' +
+      '<div id="sh-fr"></div>' + (Cloud.acc ? '' : '<p class="nm-err">বন্ধুকে পাঠাতে অ্যাকাউন্ট লাগবে। মেহমান হলে কিনে জ্বালাতে পারবে।</p>');
+    b.querySelectorAll('[data-buy]').forEach(function(x) { x.onclick = function() { buy(x.dataset.buy); }; });
+    b.querySelectorAll('[data-fire]').forEach(function(x) { x.onclick = function() { fire(x.dataset.fire); }; });
+    b.querySelectorAll('[data-gift]').forEach(function(x) { x.onclick = function() { pickFriend(x.dataset.gift, 'gift'); }; });
+    b.querySelectorAll('[data-emo]').forEach(function(x) { x.onclick = function() { pickFriend(x.dataset.emo, 'emo'); }; });
+  }
+  function pickFriend(id, kind) {
+    var box = q('#sh-fr'); if (!box) return; if (!Cloud.acc) return fail('বন্ধুকে পাঠাতে অ্যাকাউন্ট লাগবে');
+    box.innerHTML = '<p class="sheet-note">কাকে পাঠাবে?</p><div class="list-stack">…</div>';
+    friendsList().then(function(fs) {
+      if (!fs.length) { box.innerHTML = '<p class="nm-q">আগে বন্ধু যোগ করো</p>'; return; }
+      box.innerHTML = '<p class="sheet-note">কাকে পাঠাবে?</p><div class="list-stack">' + fs.map(function(f) { return '<button class="btn-action" style="width:100%" data-to="' + f.id + '">' + escHtml(f.n) + '</button>'; }).join('') + '</div>';
+      box.querySelectorAll('[data-to]').forEach(function(x) { x.onclick = function() { send(x.dataset.to, kind, id); }; });
+    });
+  }
+  function open() { Ui.sheet('modal-shop', '🛍️ দোকান', '<div id="shop-b"></div>'); draw(); }
+  // শুরুতে আর প্রতি ১৫ সেকেন্ডে বন্ধুর উপহার দেখা
+  setInterval(function() { poll(); }, 15000);
+  // হোমে দোকানের বোতাম
+  var sb = document.createElement('button'); sb.id = 'btn-shop'; sb.type = 'button'; sb.textContent = '🛍️ দোকান';
+  sb.setAttribute('style', 'position:fixed;left:12px;bottom:118px;z-index:50;padding:10px 14px;border-radius:14px;border:0;background:#22c55e;color:#052e16;font-weight:700;font-size:15px;box-shadow:0 3px 0 #15803d;display:none');
+  sb.onclick = open; document.body.appendChild(sb);
+  (function loop() { requestAnimationFrame(loop); sb.style.display = typeof state !== 'undefined' && state.screen === 'home' ? 'block' : 'none'; })();
+  return { open: open, poll: poll };
+})();
 
     function startRaf() {
       if (rafStarted) return;
@@ -9996,6 +10105,6 @@ var Race = (function() {
   })();
   </script>
 <script>if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function() {});</script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6f729127c380748',t:'MTc5ODE5NDUyMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6f729127c380748',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6f793c1bfe20fc4',t:'MTc5ODE5ODg5MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6f793c1bfe20fc4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
 </html>
