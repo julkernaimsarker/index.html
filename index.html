@@ -7524,6 +7524,7 @@ var Room = (function() {
   var Y = 300, R = { on: null }, made = {}, G = null, gk = '', cur = null, busy = false, fade = null, spin = [], info = [];
   // [চাবি, নাম, দরজার x, z, মেঝে y, দরজার ভেতর থেকে বাইরে তাকানোর দিক (yaw), ঘরের ধরন]
   var DOORS = [
+    ['curzon', 'কার্জন হল', -80, -64.8, 0, Math.PI, 'curzonH'], ['ab4', 'AB4 ভবন', -100, 67.2, 0, Math.PI, 'ab4i'], ['yksg', 'YKSG-1 হল', -100, 92.2, 0, Math.PI, 'yki'],
     ['nabawi', 'মসজিদে নববি', 130.6, -267.2, .3, Math.PI, 'nabawi'], ['nabawi', 'মসজিদে নববি', 125.4, -267.2, .3, Math.PI, 'nabawi'],
     ['sakhra', 'কুব্বাতুস সাখরা', -188, -259.4, .56, Math.PI, 'sakhra'], ['sakhra', 'কুব্বাতুস সাখরা', -173.4, -274, .56, -Math.PI / 2, 'sakhra'], ['qibli', 'কিবলি মসজিদ', -188, -224.6, 0, Math.PI, 'qibli'],
     ['taj', 'তাজমহল', -150, 284.6, 2, 0, 'taj'], ['blue', 'নীল মসজিদ', -72, 288, .5, 0, 'blue'], ['pyramid', 'পিরামিড', -266, 276.6, 0, 0, 'pyramid'],
@@ -7556,12 +7557,27 @@ var Room = (function() {
   function range(n, st, o) { for (var i = 0, l = []; i < n; i++) l.push((i - (n - 1) / 2) * st + (o || 0)); return l; }
   function pic(x, y, z, yaw, w, h, fn, key) { var t = Kit.tex('pic' + key, 256, Math.round(256 * h / w), fn), b = new THREE.Group(); b.position.set(x, y, z); b.rotation.y = yaw; G.add(b); ghost(box(b, w + .24, h + .24, .1, 0xc79a45, 0, 0, 0, 9)); var m = ghost(new THREE.Mesh(new THREE.PlaneGeometry(w, h), Kit.tmat(t, 0))); m.position.z = .07; b.add(live(m)); }
   function say(x, z, t, i) { info.push([x, z, t, i]); }
+  // বিশ্ববিদ্যালয় ও হলের ঘর: সামনে দরজার ফাঁক, পাশে-পেছনে দেয়াল, ভেতরে বস্তু আলাদা করে বসানো
+  function uniHall(o) {
+    cur.w = o.w; cur.d = o.d; cur.h = o.h; var w = o.w, d = o.d, h = o.h, W = o.wall;
+    bx(w + 2, .5, d + 2, o.floor, 0, -.25, 0, 6); bx(w + 2, .5, d + 2, o.ceil || W, 0, h + .25, 0, 0);
+    bx(w + 1.2, h, .6, W, 0, h / 2, -d / 2 - .3); bx(.6, h, d + 1.2, W, -w / 2 - .3, h / 2, 0); bx(.6, h, d + 1.2, W, w / 2 + .3, h / 2, 0);
+    bx(w / 2 - 1, h, .6, W, -(w / 2 + 1.6) / 2, h / 2, d / 2 + .3); bx(w / 2 - 1, h, .6, W, (w / 2 + 1.6) / 2, h / 2, d / 2 + .3); bx(2.6, h - 4.4, .6, W, 0, 4.4 + (h - 4.4) / 2, d / 2 + .3);
+    once(function() {
+      solid(0, -d / 2 - .3, w / 2 + .6, .3, 0, h); solid(-w / 2 - .3, 0, .3, d / 2 + .6, 0, h); solid(w / 2 + .3, 0, .3, d / 2 + .6, 0, h);
+      solid(-(w / 2 + 1.6) / 2, d / 2 + .3, (w / 2 - 1) / 2, .3, 0, h); solid((w / 2 + 1.6) / 2, d / 2 + .3, (w / 2 - 1) / 2, .3, 0, h);
+      Phys.floor({ x: cur.x, z: cur.z, hw: w / 2 + 1, hd: d / 2 + 1, yaw: 0, y: Y }); cur.s.push(Phys.box(cur.x, cur.z, w / 2 + 1, d / 2 + 1, 0, Y + h - .1, Y + h + 9));
+    });
+  }
   function mosque(o) {
     shell(o.w, o.d, o.h, { wall: o.wall, trim: o.trim, floor: 0xe6dfcf, wk: o.wk, ceil: o.ceil }); rug(saf(o.key, o.rug[0], o.rug[1], o.rug[2]), o.w - .8, o.d - 4, 0, -1.6, Math.round((o.w - .8) / 1.15), Math.round((o.d - 4) / 1.75));
     var xs = range(o.nx, o.sx), zs = range(o.nz, o.sz, -1); cols(xs, zs, o.r, o.ch, o.col, { k: o.ck, band: o.band }); arches([-o.w / 2].concat(xs, [o.w / 2]), zs, o.ch, o.r * 3, o.r * 2, o.arch, o.ak); mihrab(-o.d / 2 + .06, o.mih, 0xd9b45c, o.inn, o.txt); minbar(2.9, -o.d / 2 + .8, 0x7a4a26, 0xd9b45c); wins(0, range(o.nw || 4, o.d / (o.nw || 4)), 2, 1.5, 3, o.glass, o.trim);
     shelf(-o.w / 2 + .5, o.d / 2 - 3, Math.PI / 2, 5); shelf(o.w / 2 - .5, o.d / 2 - 3, -Math.PI / 2, 5); [-4, -2, 4.6].forEach(function(x) { rehal(G, x, .06, -o.d / 2 + 2.4); });
   }
   var B = {
+    curzonH: function() { uniHall({ w: 20, d: 12, h: 8, wall: 0xb5452b, ceil: 0xf6eedd, floor: 0x8a5a3c }); bx(3, .04, 9, 0x7f1d1d, 0, .03, 0); [-7, 7].forEach(function(x) { [-3.6, 0, 3.6].forEach(function(z) { bx(.7, 6.6, .7, 0xf3e6c8, x, 3.3, z); }); }); bx(10, .7, 2.6, 0x6b4423, 0, .35, -4.4); bx(9, 1.4, .2, 0xf3e6c8, 0, 3.6, -5.9); chand(0, 5.6, 0, 1.4); chand(-7, 5.6, 0, 1); chand(7, 5.6, 0, 1); [[-9.5, 4.5], [9.5, 4.5], [-9.5, -4.5], [9.5, -4.5]].forEach(function(p) { lampAt(p[0], 4.4, p[1], 1); }); say(0, -4, 'কার্জন হল: ১৯০৪ সালে ভিত্তিপ্রস্তর, এখন বিজ্ঞান অনুষদ', '🏛️'); say(0, 2, 'এই হলেই ১৯৪৮ সালে ছাত্ররা উর্দু-এর বিরুদ্ধে ভাষা আন্দোলনের প্রতিবাদ জানায়', '✊'); say(-7, 3, 'লাল ইট, মুঘল ও ইউরোপীয় স্থাপত্যের মিশেল', '🧱'); },
+    ab4i: function() { uniHall({ w: 22, d: 14, h: 6, wall: 0xf8fafc, ceil: 0xffffff, floor: 0xcbd5e1 }); bx(12, 2.2, .12, 0xffffff, 0, 3.2, -6.8); bx(12.4, 2.5, .06, 0x2563eb, 0, 3.2, -6.86); [-7, -2.5, 2.5, 7].forEach(function(x) { [-2, 2, 4.5].forEach(function(z) { bx(2, .1, 1, 0x92400e, x, .8, z); bx(.12, .8, .8, 0x374151, x, .4, z); }); }); [[-6, -3], [6, -3], [-6, 4], [6, 4]].forEach(function(p) { lampAt(p[0], 5.2, p[1], 1); }); say(0, -1, 'AB4 ভবন: ক্লাস রুম, ল্যাব ও লেকচার রুম', '🏫'); say(-6, 4, 'Daffodil International University, বিরুলিয়া, সাভার', '🎓'); },
+    yki: function() { uniHall({ w: 20, d: 12, h: 6.2, wall: 0xfef3c7, ceil: 0xfffbeb, floor: 0x9a7b5a }); [-7, 7].forEach(function(x) { [-4, 0, 4].forEach(function(z) { bx(1.8, .5, 3.4, 0x7c4a21, x, .6, z); bx(1.8, .5, 3.4, 0x7c4a21, x, 2.6, z); bx(1.6, .15, 3.2, 0xe0f2fe, x, 1.0, z); bx(.15, 2.3, .15, 0x5b3a1e, x - .85, 1.5, z - 1.6); bx(.15, 2.3, .15, 0x5b3a1e, x + .85, 1.5, z + 1.6); }); }); bx(1.4, 2.6, .8, 0x15803d, -9.3, 1.3, -5); bx(1.4, 2.6, .8, 0x15803d, 9.3, 1.3, -5); [-6, 6].forEach(function(x) { lampAt(x, 5.2, 0, 1); }); say(0, -5.2, 'YKSG-1 হল: Yunus Khan Scholar Garden-1, ছাত্রদের আবাসিক হল', '🛏️'); say(-7, 2, 'দুই তলা খাট, পড়ার জায়গা আর আলমারি', '📚'); },
     nabawi: function() { mosque({ key: 'nb', w: 30, d: 26, h: 9, wall: 0xf1ead9, trim: 0xb99b67, ceil: 0xf6f1e4, rug: ['#8f1f26', '#b8343a', '#e8c878'], nx: 4, sx: 7, nz: 3, sz: 7, r: .42, ch: 5.2, col: 0xf6f2e8, band: 0xd9b45c, arch: 0xd9cbb0, ak: 6, mih: 0xefe6d2, inn: 0x1f6b45, glass: 0xfff0c8, txt: 'اللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ' }); chand(0, 5.6, -1, 1.5); chand(-7, 5.6, 2.5, 1); chand(7, 5.6, 2.5, 1); Kit.panel(G, -10.5, .05, -12.9, 5, 4.4, 0, 0x1c6b43, { frame: 0xd9b45c, p: 0, fw: .3, fk: 9 }); say(-10.5, -11, 'রওজা মোবারকের দিকের সবুজ জালি। এখানে নবিজি (সা.)-কে সালাম দেওয়া হয়', '🕌'); say(0, -11, 'মেহরাব: ইমাম এখানে দাঁড়িয়ে নামাজ পড়ান। মসজিদে নববিতে এক নামাজে অনেক বেশি সওয়াব', '🤲'); },
     blue: function() { mosque({ key: 'bl', w: 30, d: 26, h: 11, wall: 0xe8eef2, trim: 0x2f6f9f, ceil: 0xdfe9ee, rug: ['#a3262b', '#c8443f', '#f0d9a0'], nx: 2, sx: 13, nz: 2, sz: 12, r: 1.1, ch: 6.2, col: 0xeef1f0, band: 0x2f6f9f, arch: 0x4f8bb0, ak: 0, mih: 0x2f6f9f, inn: 0xe8e2d0, glass: 0x9fd4f2, nw: 5, txt: 'اللّٰهُ نُورُ السَّمَاوَاتِ' }); chand(0, 5, -1, 3.4, 0x3a3f45); say(5, 4, 'ভেতরের দেয়ালে বিশ হাজারের বেশি হাতে আঁকা নীল টালি, তাই নাম নীল মসজিদ', '🟦'); },
     qibli: function() { mosque({ key: 'qb', w: 26, d: 24, h: 8, wall: 0xe3d7bb, trim: 0xb59655, ceil: 0xd9c9a4, wk: 10, rug: ['#7d1f2a', '#a63b3d', '#e2c37c'], nx: 4, sx: 6, nz: 3, sz: 6.4, r: .5, ch: 4.8, col: 0xdcd6c8, arch: 0xcfbf98, ak: 10, mih: 0xe7dfca, inn: 0x3c6b57, glass: 0xffe2a4, txt: 'سُبْحَانَ الَّذِي أَسْرَىٰ' }); chand(0, 5.2, 0, 1.3); say(0, -10, 'আল-আকসা মুসলমানদের প্রথম কিবলা। মেরাজের রাতে নবিজি (সা.) এখানে নবীদের নিয়ে নামাজ পড়েন', '🤲'); },
@@ -8284,7 +8300,7 @@ function buildVillage(mi) {
   parkedBoat = live(boatGroup.clone()); parkedBoat.children.forEach(function(c) { if (c.material && c.material.transparent && !c.material.map) c.visible = false; }); parkedBoat.visible = !expState.inBoat; parkedBoat.position.set(E.ghat.x + 6.6, 0, E.ghat.z + .3); parkedBoat.rotation.y = .3; addExp(parkedBoat);
   BR[0][0] = riverCenterX(34); buildBridge(BR[0], V.bridge || 1, '🌉 বাঁশের সাঁকো'); buildBridge(BR[1], 3, '🌉 যমুনা সেতু'); buildBridge(BR[2], 3, '🌉 উত্তর সেতু'); buildBridge(BR[3], 3, '🌉 দক্ষিণ সেতু');
   // মসজিদ ও প্রতিষ্ঠান
-  buildMasjid(V.masjid || 1); buildMadrasa(Math.max(1, V.madrasa || 1)); buildSchool(); buildDokan();
+  buildMasjid(V.masjid || 1); buildMadrasa(Math.max(1, V.madrasa || 1)); buildSchool(); buildDokan(); buildUni();
   [['mela', Sites.mela], ['boimela', Sites.boimela], ['market', Sites.market], ['banyan', Sites.banyan]].forEach(function(q) { var o = q[1](); o.position.set(E[q[0]].x, 0, E[q[0]].z); addExp(o); });
   live(expNagarDola.wheel); expNagarDola.gondolas.forEach(live);
   buildBari(m);
@@ -9510,7 +9526,7 @@ var Life = (function() {
   function cry(n, vol, pan) { ensureAudioCtx(); return Fauna.voice(n, vol, pan); }
   // ঘুরে আসো
   function rows() {
-    var spots = [['🕌', 'গ্রামের মাঝখান', 0, 4, '', 0, -48], ['🏠', 'আমার ঘরবাড়ি', -66, -2.6, '', -66, -14], ['🦁', 'চিড়িয়াখানা', 3.4, -56, '', 22, -76], ['⚽', 'খেলার মাঠ', 6.6, 68, '', 18, 70], ['🏺', 'পুরোনো পেশার পাড়া', 71.4, -50, '', 77, -20], ['🚉', 'নূরপুর স্টেশন', -179.6, 6, '', -184, -1], ['🚉', 'উত্তরপাড়া স্টেশন', -40, -174.6, '', -47, -179], ['🚉', 'দক্ষিণপাড়া স্টেশন', -40, 174.6, '', -47, 179], ['🚉', 'নদীপার স্টেশন', 89.6, 6, '', 92, -4], ['🍃', 'চা বাগান', -139, 49, '', -139, 70], ['⛰️', 'পাহাড়ি ঝরনা', -100, -62, '', -115.6, -75.6], ['🐅', 'সুন্দরবন', -226, 12, '', -252, 12], ['🔭', 'কটকা টাওয়ার', -238, 137, '', -240, 146], ['🛶', 'বনের নৌকাঘাট', -271, 6, '', -292, 10], ['🦁', 'সাফারি পার্ক', 206, -48, '', 206, -80], ['🏖️', 'কক্সবাজার', -8, 145, '', -14, 166], ['✈️', 'বিমানবন্দর', -75, 119, '', -75, 104], ['📍', 'সিরাজগঞ্জ', 108, 18, '', 128, -6], ['🏭', 'রূপপুর কেন্দ্র', 141, -120, '', 150, -140], ['🌾', 'ধানখেত', -56, 28, '', -70, 42]].concat(PLACES.map(function(p, i) { return [['🇧🇩', '🕊️', '🕌', '🏰', '🏛️'][i], p[0], p[1], p[2] + 11.5, p[3], p[1], p[2]]; })), S = SGO.map(function(q) { return [q[0], q[1], q[2], q[3], SPOTS.filter(function(s) { return s[0] === q[1]; })[0][3], q[4], q[5]]; }).concat(Siraj.LIST.map(function(q) { return [q[0], q[1], q[6], q[7], q[4], q[8], q[9]]; })), W = Wonders.LIST.map(function(p) { return [p[1], p[0], p[4], p[5], '', p[2], p[3], p[8]]; }), nw = W.length; spots = W.concat(S, spots.filter(function(s) { return s[1] !== 'সিরাজগঞ্জ'; })); spots.nw = nw; spots.ns = nw + S.length; return spots;
+    var spots = [['🕌', 'গ্রামের মাঝখান', 0, 4, '', 0, -48], ['🏠', 'আমার ঘরবাড়ি', -66, -2.6, '', -66, -14], ['🦁', 'চিড়িয়াখানা', 3.4, -56, '', 22, -76], ['⚽', 'খেলার মাঠ', 6.6, 68, '', 18, 70], ['🏺', 'পুরোনো পেশার পাড়া', 71.4, -50, '', 77, -20], ['🚉', 'নূরপুর স্টেশন', -179.6, 6, '', -184, -1], ['🚉', 'উত্তরপাড়া স্টেশন', -40, -174.6, '', -47, -179], ['🚉', 'দক্ষিণপাড়া স্টেশন', -40, 174.6, '', -47, 179], ['🚉', 'নদীপার স্টেশন', 89.6, 6, '', 92, -4], ['🍃', 'চা বাগান', -139, 49, '', -139, 70], ['⛰️', 'পাহাড়ি ঝরনা', -100, -62, '', -115.6, -75.6], ['🐅', 'সুন্দরবন', -226, 12, '', -252, 12], ['🔭', 'কটকা টাওয়ার', -238, 137, '', -240, 146], ['🛶', 'বনের নৌকাঘাট', -271, 6, '', -292, 10], ['🦁', 'সাফারি পার্ক', 206, -48, '', 206, -80], ['🏖️', 'কক্সবাজার', -8, 145, '', -14, 166], ['✈️', 'বিমানবন্দর', -75, 119, '', -75, 104], ['📍', 'সিরাজগঞ্জ', 108, 18, '', 128, -6], ['🏭', 'রূপপুর কেন্দ্র', 141, -120, '', 150, -140], ['🌾', 'ধানখেত', -56, 28, '', -70, 42]].concat(PLACES.map(function(p, i) { return [['🇧🇩', '🕊️', '🕌', '🏰', '🏛️'][i], p[0], p[1], p[2] + 11.5, p[3], p[1], p[2]]; })), S = SGO.map(function(q) { return [q[0], q[1], q[2], q[3], SPOTS.filter(function(s) { return s[0] === q[1]; })[0][3], q[4], q[5]]; }).concat(Siraj.LIST.map(function(q) { return [q[0], q[1], q[6], q[7], q[4], q[8], q[9]]; })), W = Wonders.LIST.map(function(p) { return [p[1], p[0], p[4], p[5], '', p[2], p[3], p[8]]; }), W = [['🏛️', 'কার্জন হল (ঢাকা বিশ্ববিদ্যালয়)', -80, -66, '', -80, -60], ['🏫', 'AB4 ভবন (DIU)', -100, 70, '', -100, 74], ['🛏️', 'YKSG-1 হল (DIU)', -100, 98, '', -100, 100]].concat(W); var nw = W.length; spots = W.concat(S, spots.filter(function(s) { return s[1] !== 'সিরাজগঞ্জ'; })); spots.nw = nw; spots.ns = nw + S.length; return spots;
   }
   function travel() {
     var spots = rows(), nw = spots.nw, m = Ui.sheet('modal-travel', '🧭 ঘুরে আসো', '<p class="sheet-note">🌍 বিশ্বের বিখ্যাত জায়গা</p><div class="tv-grid">' + spots.map(function(s, i) { return (i === nw ? '</div><p class="sheet-note">🧵 সিরাজগঞ্জ ঘুরি</p><div class="tv-grid">' : i === spots.ns ? '</div><p class="sheet-note">🇧🇩 আমাদের গ্রাম ও দেশ</p><div class="tv-grid">' : '') + '<button data-i="' + i + '"><i>' + s[0] + '</i><span>' + s[1] + '</span></button>'; }).join('') + '</div>');
@@ -10156,6 +10172,19 @@ var Throw = (function() {
   return { tick: tick, throwItem: throwItem, refresh: refresh };
 })();
 
+/* ===== বাইরের দালান: কার্জন হল (ঢাকা বিশ্ববিদ্যালয়), AB4 ভবন আর YKSG-1 হল (DIU) ===== */
+function buildUni() {
+  Town.build({ x: -80, z: -72, yaw: 0, w: 22, d: 12, h: 6.2, fy: .4, dx: 0, wall: 0xb5452b, trim: 0xf3e6c8, base: 0x9ca3af, floor: 0xd6c7a5, door: 0x4a2c1a, door2: 0x8a4b2a, name: 'কার্জন হল', key: 'curzon', sh: 0x9a3412, wins: [['f', -7, 1.2], ['f', -3.5, 1.2], ['f', 0, 1.2], ['f', 3.5, 1.2], ['f', 7, 1.2], ['b', -7, 1.2], ['b', 7, 1.2]],
+    roof: function(g, w, d) { box(g, w + 1.2, .3, d + 1.2, 0x7c2d12, 0, .32, 0); box(g, 4, 2.6, 3, 0xb5452b, 0, 1.6, d / 2 - 1); [-1, 1].forEach(function(s) { [-1, 1].forEach(function(t) { cyl(g, .5, .5, 2.2, 0xf3e6c8, s * (w / 2 - .6), 1.4, t * (d / 2 - .6), 8); }); }); }
+  });
+  Town.build({ x: -100, z: 60, yaw: 0, w: 18, d: 12, h: 12, fy: .4, dx: 0, wall: 0xf8fafc, trim: 0x2563eb, base: 0x94a3b8, floor: 0xcbd5e1, door: 0x1e3a8a, door2: 0x3b82f6, name: 'AB4 ভবন', key: 'ab4', sh: 0x1d4ed8, wins: [['f', -6, 1.2], ['f', -3, 1.2], ['f', 0, 1.2], ['f', 3, 1.2], ['f', 6, 1.2], ['b', -6, 1.2], ['b', 6, 1.2]],
+    roof: function(g, w, d) { box(g, w + .6, .4, d + .6, 0x1e40af, 0, .3, 0); }
+  });
+  Town.build({ x: -100, z: 86, yaw: 0, w: 16, d: 10, h: 6.4, fy: .4, dx: 0, wall: 0xfef3c7, trim: 0x15803d, base: 0x9ca3af, floor: 0xd6b68a, door: 0x14532d, door2: 0x22c55e, name: 'YKSG-1 হল', key: 'yksg', sh: 0x15803d, wins: [['f', -5, 1.2], ['f', 0, 1.2], ['f', 5, 1.2], ['b', -5, 1.2], ['b', 5, 1.2], ['l', 0], ['r', 0]],
+    roof: function(g, w, d) { box(g, w + 1.2, .3, d + 1.2, 0x166534, 0, .32, 0); }
+  });
+}
+
     function startRaf() {
       if (rafStarted) return;
       rafStarted = true;
@@ -10208,6 +10237,6 @@ var Throw = (function() {
   })();
   </script>
 <script>if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function() {});</script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6f8e4508c217706',t:'MTc5ODIxMjY3Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6f8e4508c217706',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
