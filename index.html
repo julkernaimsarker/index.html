@@ -1131,8 +1131,8 @@
     .ow-r { width: 100%; text-align: left; color: var(--cream); font-size: 15px; } .ow-r:active { background: var(--cloth-3); } .ow-w { width: 100%; margin: 8px 0 14px; } #modal-own .xlab { margin-top: 10px; }
     .nm-ok + .nm-ok { margin-top: 10px; }
   </style>
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json?v=2">
+<link rel="apple-touch-icon" href="icon-192-v2.png">
 <meta name="theme-color" content="#103a31">
 </head>
 <body>
@@ -8660,7 +8660,7 @@ function updateExploreLoop(dt, t) {
   Tags.show(tags);
   // কাজের বোতাম
   var p = null; if (!E.inBoat && !Walk.swim && !Walk.fall && !Room.on && Walk.y < 8) {
-    var I = Town.inside && Town.inside.key; [['mela', L.mela.x - 3, L.mela.z, 10, '🎡 মেলার খেলা'], ['boimela', L.boimela.x, L.boimela.z, 8.5, '📚 বইমেলা দেখো'], ['market', L.market.x, L.market.z, 7.5, '🐟 মাছের হাট ও ছিপ'], ['school', L.school.x + 5, L.school.z, 6.5, '🏫 স্কুলের পড়া ও খেলা'], ['dokan', DOKAN.x - 4.5, DOKAN.z, 5.5, '🛍️ দোকানে যাও'], ['madrasa', L.madrasa.x + 5, L.madrasa.z, 6, '📖 মক্তবের পড়া'], ['masjid', L.masjid.x + 6.5, L.masjid.z, 6, '🕌 মসজিদের আমল'], ['bari', L.bari.x + 4, L.bari.z, 8, '🏡 বাড়ির কাজ'], ['banyan', L.banyan.x - 2, L.banyan.z, 8, '🌳 বটতলা ও কুয়া'], ['zoo', 8, -48, 7, '🦁 চিড়িয়াখানা'], ['dua', L.dua.x, L.dua.z, 4.6, '🤲 দোয়া পড়ো']].some(function(q) { if (I === q[0] || (!I && near(q[1], q[2]) < q[3])) { p = { type: q[0], txt: q[4] }; return true; } });
+    var I = Town.inside && Town.inside.key; [['mela', L.mela.x - 3, L.mela.z, 10, '🎡 মেলার খেলা'], ['boimela', L.boimela.x, L.boimela.z, 8.5, '📚 বইমেলা দেখো'], ['market', L.market.x, L.market.z, 7.5, '🐟 মাছের হাট ও ছিপ'], ['school', L.school.x + 5, L.school.z, 6.5, '🏫 স্কুলের পড়া ও খেলা'], ['dokan', DOKAN.x + 4.5, DOKAN.z, 5.5, '🛍️ দোকানে যাও'], ['madrasa', L.madrasa.x + 5, L.madrasa.z, 6, '📖 মক্তবের পড়া'], ['masjid', L.masjid.x + 6.5, L.masjid.z, 6, '🕌 মসজিদের আমল'], ['bari', L.bari.x + 4, L.bari.z, 8, '🏡 বাড়ির কাজ'], ['banyan', L.banyan.x - 2, L.banyan.z, 8, '🌳 বটতলা ও কুয়া'], ['zoo', 8, -48, 7, '🦁 চিড়িয়াখানা'], ['dua', L.dua.x, L.dua.z, 4.6, '🤲 দোয়া পড়ো']].some(function(q) { if (I === q[0] || (!I && near(q[1], q[2]) < q[3])) { p = { type: q[0], txt: q[4] }; return true; } });
   }
   var k = p && p.type, ab = $id('exp-action-btn'); if (k !== (E.nearPrompt && E.nearPrompt.type)) { if (p) { ab.textContent = p.txt; ab.classList.remove('hidden'); } else ab.classList.add('hidden'); } E.nearPrompt = p;
   if (t - state.lastHudSync > .25 || t < state.lastHudSync) { state.lastHudSync = t; Ui.hud(expLanterns.length ? '✨ নূর-বাতি ' + toBn(Math.round(best)) + ' মি. দূরে' : '✅ এ মাসের সব বাতি পেয়েছো'); }
@@ -10062,9 +10062,9 @@ var Shop = (function() {
 })();
 
 /* ===== 3D দোকান (স্কুলের পাশে) আর ভ্রমণে জিনিস ছোড়া: আতশবাজি ফাটে, উপহার উড়ে গিয়ে পড়ে ===== */
-var DOKAN = { x: 28, z: 70 }; // খেলার মাঠের পূর্ব পাশে, রাস্তা আর নদী থেকে দূরে
+var DOKAN = { x: -9, z: 55 }; // মূল রাস্তার বাঁ পাশে (রাস্তার ধারে), দরজা রাস্তার দিকে
 function buildDokan() {
-  Town.build({ x: DOKAN.x, z: DOKAN.z, yaw: -Math.PI / 2, w: 9, d: 6, h: 3.3, fy: .4, dx: 0, wall: 0xfff7ed, trim: 0x15803d, base: 0x9ca3af, floor: 0xd6b68a, door: 0x14532d, door2: 0x22c55e, name: 'দোকান', key: 'dokan', sh: 0xf59e0b, wins: [['f', -2.6, 1.1], ['f', 2.6, 1.1], ['l', 0], ['r', 0], ['b', 0]],
+  Town.build({ x: DOKAN.x, z: DOKAN.z, yaw: Math.PI / 2, w: 9, d: 6, h: 3.3, fy: .4, dx: 0, wall: 0xfff7ed, trim: 0x15803d, base: 0x9ca3af, floor: 0xd6b68a, door: 0x14532d, door2: 0x22c55e, name: 'দোকান', key: 'dokan', sh: 0xf59e0b, wins: [['f', -2.6, 1.1], ['f', 2.6, 1.1], ['l', 0], ['r', 0], ['b', 0]],
     roof: function(g, w, d) { box(g, w + 1.4, .3, d + 1.4, 0xdc2626, 0, .32, 0); box(g, w + 1, .26, 1.2, 0xfacc15, 0, .15, d / 2 + .9); },
     inner: function(g, y) { [-3.6, -1.2, 1.2, 3.6].forEach(function(z, i) { box(g, .6, 2, .8, 0x8a5a30, -3.9, y + 1, z); [0xef4444, 0x22c55e, 0xfacc15, 0x3b82f6].forEach(function(c, j) { box(g, .5, .25, .7, c, -3.9, y + .6 + j * .45, z); }); }); }
   });
