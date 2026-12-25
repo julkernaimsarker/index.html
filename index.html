@@ -8799,9 +8799,9 @@ var Cloud = (function() {
   C.account = function(mode) {
     var m, q = function(s) { return m.querySelector(s); }, err = function(t) { q('.nm-err').textContent = t || ''; }, wait = function(b, on) { b.disabled = on; b.textContent = on ? 'একটু দাঁড়াও…' : b._t || b.textContent; };
     if (C.acc && mode !== 'pw') {
-      m = Ui.sheet('modal-acc', '🔑 আমার অ্যাকাউন্ট', '<div class="room-big"><small>লগইন নাম</small><b class="low">' + escHtml(C.name) + '</b></div><p class="sheet-note">' + (C.saved ? '✅ তোমার খেলা অনলাইনে জমা আছে' : '⏳ খেলা জমা হচ্ছে…') + '। অন্য ফোনে বা নতুন সংস্করণে এই নামে লগইন করলেই সব ফিরে পাবে।</p><div class="list-stack">' + (C.boss ? '<button class="btn-action gold" id="ac-own">🛠️ মালিকের ঘর</button>' : '') + '<button class="btn-action" id="ac-save">এখনই জমা রাখো</button><button class="btn-action ghost" id="ac-pw">পাসওয়ার্ড বদলাও</button><button class="btn-action ghost" id="ac-out">লগআউট</button><button class="btn-action red" id="ac-del">অ্যাকাউন্ট মুছে ফেলো</button></div><p class="nm-err" role="alert"></p>');
+      m = Ui.sheet('modal-acc', '🔑 আমার অ্যাকাউন্ট', '<div class="room-big"><small>লগইন নাম</small><b class="low">' + escHtml(C.name) + '</b></div><p class="sheet-note">' + (C.saved ? '✅ তোমার খেলা অনলাইনে জমা আছে' : '⏳ খেলা জমা হচ্ছে…') + '। অন্য ফোনে বা নতুন সংস্করণে এই নামে লগইন করলেই সব ফিরে পাবে।</p><div class="list-stack">' + (C.boss ? '<button class="btn-action gold" id="ac-own">🛠️ মালিকের ঘর</button>' : '') + '<button class="btn-action" id="ac-save">এখনই জমা রাখো</button><button class="btn-action ghost" id="ac-pw">পাসওয়ার্ড বদলাও</button><button class="btn-action ghost" id="ac-out">লগআউট</button></div><p class="nm-err" role="alert"></p>');
       if (C.boss) q('#ac-own').onclick = function() { m.classList.add('hidden'); Own.open(); }; q('#ac-save').onclick = function() { save.t = Date.now(); push().then(function() { showToast('✅ জমা হয়েছে'); C.account(); }, function(e) { err(why(e)); }); }; q('#ac-pw').onclick = function() { C.account('pw'); }; q('#ac-out').onclick = function() { logout().then(function() { m.classList.add('hidden'); showToast('লগআউট হয়েছে। আবার লগইন করলেই তোমার খেলা ফিরে আসবে'); if (state.screen === 'explore') goHome(); setTimeout(function() { Ui.askName(true); }, 900); }, function(e) { err(why(e)); }); };
-      var arm = 0; q('#ac-del').onclick = function() { if (!arm) { arm = 1; this.textContent = 'সব মুছে যাবে! নিশ্চিত হলে আবার চাপো'; return; } goAway().then(function() { showToast('অ্যাকাউন্ট মুছে গেছে'); m.classList.add('hidden'); }, function(e) { err(/RECENT|EXPIRED/.test(e.message) ? 'লগআউট করে আবার লগইন করো, তারপর মোছো' : why(e)); }); }; return;
+      return;
     }
     if (mode === 'pw') { m = Ui.sheet('modal-acc', '🔒 নতুন পাসওয়ার্ড', '<form><label class="xlab">নতুন পাসওয়ার্ড</label><input class="xin" id="ac-p" type="text" maxlength="40" autocomplete="new-password" placeholder="কমপক্ষে ৬ অক্ষর"><p class="nm-err" role="alert"></p><button class="btn-action nm-ok" type="submit">বদলে দাও</button></form>'); q('form').onsubmit = function(e) { e.preventDefault(); var p = q('#ac-p').value, b = q('.nm-ok'); if (p.length < 6) return err('কমপক্ষে ৬ অক্ষর দাও'); b._t = b.textContent; wait(b, true); newPw(p).then(function(c) { showCard(c, 'পাসওয়ার্ড বদলেছে'); }, function(e2) { wait(b, false); err(/RECENT/.test(e2.message) ? 'লগআউট করে আবার লগইন করো, তারপর বদলাও' : why(e2)); }); }; return; }
     mode = mode || (ls('noor_last') ? 'in' : 'up'); var T = { up: ['নতুন অ্যাকাউন্ট', 'অ্যাকাউন্ট খোলো'], in: ['লগইন', 'লগইন করো'], rec: ['পাসওয়ার্ড ভুলেছি', 'ঢুকে পড়ো'] }[mode];
@@ -8840,7 +8840,7 @@ var Cloud = (function() {
   document.addEventListener('visibilitychange', function() { lastT = Date.now(); if (!C.on) return; if (document.hidden) { if (dirty) push(true).catch(function() {}); beat(0); } else { nextBeat = nextIn = 0; if (C.acc) pull().catch(function() {}); } });
   window.addEventListener('pagehide', function() { if (C.on) { if (dirty) push(true).catch(function() {}); beat(0); } });
   C.begin = function() { setInterval(step, 1000); start(); };
-  return Object.assign(C, { find: find, ask: ask, accept: accept, deny: deny, unfriend: unfriend, invite: invite, sync: 0, friendsNow: friends, inboxNow: inbox, join: join, login: login, logout: logout, rescue: rescue, push: push, pull: pull, why: why, clean: clean, token: function() { return tok; }, onchange: function(f) { listeners.push(f); }, now: now, complain: complain, db: db, repub: getPub, step: step, calm: calm });
+  return Object.assign(C, { goAway: goAway, find: find, ask: ask, accept: accept, deny: deny, unfriend: unfriend, invite: invite, sync: 0, friendsNow: friends, inboxNow: inbox, join: join, login: login, logout: logout, rescue: rescue, push: push, pull: pull, why: why, clean: clean, token: function() { return tok; }, onchange: function(f) { listeners.push(f); }, now: now, complain: complain, db: db, repub: getPub, step: step, calm: calm });
 })();
 
 
@@ -10212,6 +10212,32 @@ function buildUni() {
   });
 }
 
+/* ===== অ্যাকাউন্ট মোছা: এখন সেটিংসের নিচে আলাদা, নাম লিখে নিশ্চিত করতে হবে (লগআউটের পাশে নেই) ===== */
+var DelAcc = (function() {
+  function confirmDel() {
+    var n = Cloud.name || '';
+    var m = Ui.sheet('modal-del', '⚠️ অ্যাকাউন্ট মুছবে?', '<p class="sheet-note">অ্যাকাউন্টের নাম, খেলা আর বন্ধুর তালিকা সব মুছে যাবে। আর ফেরত আসবে না।</p><label class="xlab" for="del-n">মোছার জন্য নিচে নাম লেখো: @' + escHtml(n) + '</label><input class="xin asis" id="del-n" autocomplete="off" autocapitalize="off"><button class="btn-action red" id="del-go" style="width:100%;margin-top:8px">অ্যাকাউন্ট মুছে ফেলো</button><p class="nm-err" role="alert"></p>');
+    m.querySelector('#del-go').onclick = function() {
+      var t = m.querySelector('#del-n').value.trim(), er = m.querySelector('.nm-err'), b = this;
+      if (t !== n) { er.textContent = 'নাম মেলেনি, আবার লেখো'; return; }
+      b.disabled = true; b.textContent = 'মুছছি…';
+      Cloud.goAway().then(function() { m.classList.add('hidden'); $id('modal-settings').classList.add('hidden'); showToast('অ্যাকাউন্ট মুছে গেছে'); }, function(e) { b.disabled = false; b.textContent = 'অ্যাকাউন্ট মুছে ফেলো'; er.textContent = /RECENT|EXPIRED/.test(String(e && e.message)) ? 'লগআউট করে আবার লগইন করো, তারপর মোছো' : Cloud.why(e); });
+    };
+  }
+  (function loop() {
+    requestAnimationFrame(loop);
+    var card = document.querySelector('#modal-settings .modal-card'); if (!card) return;
+    var row = document.getElementById('row-set-del');
+    if (!row) {
+      row = document.createElement('div'); row.id = 'row-set-del'; row.className = 'setting-row';
+      row.innerHTML = '<span>⚠️ অ্যাকাউন্ট মুছে ফেলো</span><button class="btn-action red" id="btn-set-del">মোছো</button>';
+      card.appendChild(row); row.querySelector('#btn-set-del').onclick = confirmDel;
+    }
+    row.style.display = (typeof Cloud !== 'undefined' && Cloud.acc) ? '' : 'none';
+  })();
+  return {};
+})();
+
     function startRaf() {
       if (rafStarted) return;
       rafStarted = true;
@@ -10264,6 +10290,6 @@ function buildUni() {
   })();
   </script>
 <script>if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function() {});</script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6f8f2f08ff3770a',t:'MTc5ODIxMzI3Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6f8f2f08ff3770a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
