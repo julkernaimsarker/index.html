@@ -10172,16 +10172,43 @@ var Throw = (function() {
   return { tick: tick, throwItem: throwItem, refresh: refresh };
 })();
 
-/* ===== বাইরের দালান: কার্জন হল (ঢাকা বিশ্ববিদ্যালয়), AB4 ভবন আর YKSG-1 হল (DIU) ===== */
+/* ===== বাইরের দালান: কার্জন হল (ঢাকা বিশ্ববিদ্যালয়), AB4 ভবন আর YKSG-1 হল (DIU) — ছবি দেখে বানানো ===== */
+function decorAt(x, z, fn) { var g = new THREE.Group(); g.position.set(x, 0, z); fn(g); addExp(g); return g; }
 function buildUni() {
-  Town.build({ x: -80, z: -72, yaw: 0, w: 22, d: 12, h: 6.2, fy: .4, dx: 0, wall: 0xb5452b, trim: 0xf3e6c8, base: 0x9ca3af, floor: 0xd6c7a5, door: 0x4a2c1a, door2: 0x8a4b2a, name: 'কার্জন হল', key: 'curzon', sh: 0x9a3412, wins: [['f', -7, 1.2], ['f', -3.5, 1.2], ['f', 0, 1.2], ['f', 3.5, 1.2], ['f', 7, 1.2], ['b', -7, 1.2], ['b', 7, 1.2]],
-    roof: function(g, w, d) { box(g, w + 1.2, .3, d + 1.2, 0x7c2d12, 0, .32, 0); box(g, 4, 2.6, 3, 0xb5452b, 0, 1.6, d / 2 - 1); [-1, 1].forEach(function(s) { [-1, 1].forEach(function(t) { cyl(g, .5, .5, 2.2, 0xf3e6c8, s * (w / 2 - .6), 1.4, t * (d / 2 - .6), 8); }); }); }
+  var RED = 0xb5452b, CREAM = 0xf3e6c8, DARK = 0x3b1f12;
+  // কার্জন হল: লাল ইটের দু-তলা দালান, মাঝে সামনের দিকে উঁচু টাওয়ার, চার কোণে চত্রী (কিয়স্ক), বারান্দার খিলান
+  Town.build({ x: -80, z: -72, yaw: 0, w: 22, d: 12, h: 6.2, fy: .4, dx: 0, wall: RED, trim: CREAM, base: 0x9ca3af, floor: 0xd6c7a5, door: DARK, door2: 0x8a4b2a, name: 'কার্জন হল', key: 'curzon', sh: 0x9a3412, wins: [['f', -7, 1.2], ['f', -3.5, 1.2], ['f', 3.5, 1.2], ['f', 7, 1.2], ['b', -7, 1.2], ['b', 7, 1.2]],
+    roof: function(g, w, d) {
+      box(g, w + 1.2, .3, d + 1.2, 0x7c2d12, 0, .32, 0);
+      // সামনের মাঝখানের টাওয়ার
+      box(g, 5.2, 5.2, 3.6, RED, 0, 2.9, d / 2 - .6); box(g, 4.6, .3, 3, CREAM, 0, 5.6, d / 2 - .6);
+      box(g, 2.2, 1.8, .2, DARK, 0, 1.6, d / 2 + 1.2); // তোরণ
+      [-2.2, 2.2].forEach(function(x) { [1.4, -1.4].forEach(function(z) { cyl(g, .55, .55, 2.6, CREAM, x, 6.2, d / 2 - .6 + z * .8, 8); cyl(g, 0, .75, 1.1, 0xb5452b, x, 8.2, d / 2 - .6 + z * .8, 8); }); });
+      // বারান্দার পিলার (সামনে) আর উপরের সাদা রেলিং
+      [-w / 2 + 1.5, -w / 2 + 4, w / 2 - 4, w / 2 - 1.5].forEach(function(x) { cyl(g, .25, .25, 1.6, CREAM, x, .8, d / 2 + .6, 6); });
+      box(g, w - 2, .18, .5, CREAM, 0, 1.8, d / 2 + .5);
+      // চারকোণের মিনার
+      [-1, 1].forEach(function(sx) { [-1, 1].forEach(function(sz) { cyl(g, .6, .6, 2.4, RED, sx * (w / 2 - .4), 1.2, sz * (d / 2 - .4), 8); cyl(g, 0, .8, 1, CREAM, sx * (w / 2 - .4), 2.8, sz * (d / 2 - .4), 8); }); });
+    }
   });
-  Town.build({ x: -100, z: 60, yaw: 0, w: 18, d: 12, h: 12, fy: .4, dx: 0, wall: 0xf8fafc, trim: 0x2563eb, base: 0x94a3b8, floor: 0xcbd5e1, door: 0x1e3a8a, door2: 0x3b82f6, name: 'AB4 ভবন', key: 'ab4', sh: 0x1d4ed8, wins: [['f', -6, 1.2], ['f', -3, 1.2], ['f', 0, 1.2], ['f', 3, 1.2], ['f', 6, 1.2], ['b', -6, 1.2], ['b', 6, 1.2]],
-    roof: function(g, w, d) { box(g, w + .6, .4, d + .6, 0x1e40af, 0, .3, 0); }
+  decorAt(-80, -72, function(g) {
+    // সামনের খিলান আর সাদা জালি রেলিং (ছবির মতো)
+    [-7.6, -3.8, 0, 3.8, 7.6].forEach(function(x) { box(g, 1.5, 2.6, .25, 0xfff7e6, x, 2.4, 6.3); box(g, 1.5, .25, .4, CREAM, x, 3.8, 6.3); });
   });
-  Town.build({ x: -100, z: 86, yaw: 0, w: 16, d: 10, h: 6.4, fy: .4, dx: 0, wall: 0xfef3c7, trim: 0x15803d, base: 0x9ca3af, floor: 0xd6b68a, door: 0x14532d, door2: 0x22c55e, name: 'YKSG-1 হল', key: 'yksg', sh: 0x15803d, wins: [['f', -5, 1.2], ['f', 0, 1.2], ['f', 5, 1.2], ['b', -5, 1.2], ['b', 5, 1.2], ['l', 0], ['r', 0]],
-    roof: function(g, w, d) { box(g, w + 1.2, .3, d + 1.2, 0x166534, 0, .32, 0); }
+  // AB4 ভবন: সাদা লম্বা টাওয়ার, সারি সারি বাদামি-লাল শেড/জানালা ফিতা (ছবির মতো)
+  Town.build({ x: -100, z: 60, yaw: 0, w: 18, d: 12, h: 13, fy: .4, dx: 0, wall: 0xf8fafc, trim: 0x9a3412, base: 0x94a3b8, floor: 0xcbd5e1, door: 0x1e3a8a, door2: 0x3b82f6, name: 'AB4 ভবন', key: 'ab4', sh: 0x1d4ed8, wins: [['f', -6, 1.2], ['f', 6, 1.2], ['b', -6, 1.2], ['b', 6, 1.2]],
+    roof: function(g, w, d) { box(g, w + .6, .5, d + .6, 0x9ca3af, 0, .25, 0); box(g, 2.6, 1.6, 1.8, 0x1e40af, 0, 1.1, 0); }
+  });
+  decorAt(-100, 60, function(g) {
+    for (var i = 0; i < 8; i++) { var y = 2.2 + i * 1.5; box(g, 16.8, .85, .18, 0xb45309, 0, y, 6.12); box(g, 16.8, .85, .18, 0xb45309, 0, y, -6.12); }
+    box(g, 17.6, .35, 13.2, 0x64748b, 0, 13.2, 0);
+  });
+  // YKSG-1 হল: সাদা দালান, বারান্দার সারি, লাল-বাদামি ফিতা (ছবির মতো)
+  Town.build({ x: -100, z: 86, yaw: 0, w: 16, d: 10, h: 9, fy: .4, dx: 0, wall: 0xf8fafc, trim: 0x9a3412, base: 0x9ca3af, floor: 0xd6b68a, door: 0x14532d, door2: 0x22c55e, name: 'YKSG-1 হল', key: 'yksg', sh: 0x15803d, wins: [['f', -5, 1.2], ['f', 0, 1.2], ['f', 5, 1.2], ['b', -5, 1.2], ['b', 5, 1.2], ['l', 0], ['r', 0]],
+    roof: function(g, w, d) { box(g, w + .8, .4, d + .8, 0x9ca3af, 0, .25, 0); }
+  });
+  decorAt(-100, 86, function(g) {
+    for (var i = 0; i < 5; i++) { var y = 2 + i * 1.5; box(g, 14.6, .85, .18, 0xb45309, 0, y, 5.12); box(g, 14.6, .85, .18, 0xb45309, 0, y, -5.12); }
   });
 }
 
@@ -10237,6 +10264,6 @@ function buildUni() {
   })();
   </script>
 <script>if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function() {});</script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6f8e4508c217706',t:'MTc5ODIxMjY3Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6f8e4508c217706',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6f8f2f08ff3770a',t:'MTc5ODIxMzI3Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6f8f2f08ff3770a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
