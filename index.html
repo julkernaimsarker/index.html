@@ -1134,7 +1134,15 @@
 <link rel="manifest" href="manifest.json?v=2">
 <link rel="apple-touch-icon" href="icon-192-v2.png">
 <meta name="theme-color" content="#103a31">
-</head>
+<style>/* ছোট নোটিশ আর কাজের মেনু: খেলার দৃশ্য যেন ঢাকা না পড়ে */
+#toast-box .toast-item { font-size: 12px !important; padding: 5px 11px !important; background: rgba(12, 42, 35, .5) !important; max-width: 70vw; box-shadow: none !important; }
+#toast-box .toast-item { pointer-events: auto; }
+.xacts { left: auto !important; right: 8px !important; bottom: auto !important; top: 36% !important; width: 220px !important; max-width: 56vw !important; padding: 8px 9px !important; border-radius: 16px !important; background: rgba(12, 42, 35, .62) !important; font-size: 12px !important; }
+.xacts .ac-g { grid-template-columns: repeat(2, 1fr) !important; gap: 5px !important; }
+.xacts .ac-g button { padding: 5px 4px !important; }
+.xacts .ac-g svg { width: 16px !important; height: 16px !important; }
+#quiet-btn { position: fixed; top: calc(var(--safe-top, 0px) + 6px); right: 6px; z-index: 70; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(12, 42, 35, .55); color: #fff; font-size: 14px; padding: 0; line-height: 30px; text-align: center; }
+</style></head>
 <body>
   <style>
     #noor-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;text-align:center;font-family:'Baloo Da 2','Hind Siliguri',system-ui,sans-serif;background:#103a31;animation:nsOut .6s 4s forwards}
@@ -1757,7 +1765,7 @@
     }
     function showToast(msg) {
       var box = $id('toast-box');
-      if (!box || !msg) return;
+      if (!box || !msg || save.quietNotice) return;
       var kids = Array.prototype.slice.call(box.children).filter(function(k) { return !k.classList.contains('bye'); });
       if (kids.some(function(k) { return k.textContent === String(msg); })) return;
       function bye(k) { if (k.classList.contains('bye')) return; k.classList.add('bye'); setTimeout(function() { k.remove(); }, 260); }
@@ -1766,7 +1774,7 @@
       el.className = 'toast-item'; el.setAttribute('role', 'status');
       el.textContent = msg;
       box.appendChild(el);
-      setTimeout(function() { bye(el); }, Math.min(6500, 2300 + String(msg).length * 38));
+      el.onclick = function() { bye(el); }; setTimeout(function() { bye(el); }, Math.min(3200, 1600 + String(msg).length * 22));
     }
     function setSplash(pct, text) {
       var f = $id('splash-fill'), s = $id('splash-status');
@@ -8589,6 +8597,8 @@ var Walk = (function() {
   function update(dt, t) {
     var E = expState, jx = joyVecX + (state.rightHeld ? 1 : 0) - (state.leftHeld ? 1 : 0), jy = joyVecY, fv = Act.drive(dt); if (fv) { jx += fv[0]; jy += fv[1]; } var l = Math.hypot(jx, jy); if (l > 1) { jx /= l; jy /= l; l = 1; }
     var night = 0, want = 0, sp = E.inBoat ? 9.4 : 6.6 * Life.speed(); if (l > .1 && Life.sitting()) Life.stand();
+    // বিরতি/মেনু খোলা/অ্যাপ ব্যাকগ্রাউন্ডে গেলে দৌড় নিজে থেকে থামবে
+    if (W.run && (document.hidden || [].some.call(document.querySelectorAll('[id^="modal-"]:not(.hidden)'), function(m) { return m.offsetHeight > 0 && getComputedStyle(m).visibility !== 'hidden'; }))) setRun(false);
     if (W.fall) { fallStep(dt, t); camera3(dt, t); return; }
     if (W.run && !E.inBoat) { // একটানা দৌড়: হাত দিয়ে শুধু ডানে-বামে
       if (Math.abs(jx) > .1) E.yaw -= jx * 2.7 * dt; want = (W.swim ? 6 : 12 * Math.min(1.35, Life.speed())); if (jy > .75 && Math.abs(jx) < .5) { setRun(false); want = 0; }
@@ -8915,13 +8925,14 @@ var Own = (function() {
   function drawSet(b) {
     var p = Cloud.pub, off = p.off || {}, cl = p.close || {}, id = function() { return 'n' + Date.now().toString(36); }, put = function(path, v, t) { return Cloud.db('pub/' + path + '.json', v === null ? 'DELETE' : 'PUT', v === null ? undefined : v).then(function() { return Cloud.repub(); }).then(function() { showToast('✅ ' + (t || 'হয়েছে')); draw(); }, fail); };
     b.innerHTML = '<label class="xlab" for="os-n">📢 সবাইকে খবর</label><textarea class="xin" id="os-n" rows="2" maxlength="400" placeholder="যেমন: আজ রাতে মেলা!"></textarea><button class="btn-action ow-w" id="os-nb">সবাইকে পাঠাও</button>' +
-      '<label class="xlab" for="os-gc">🎁 সবাইকে উপহার</label><div class="fr-row"><input class="xin asis" id="os-gc" type="number" inputmode="numeric" min="1" max="5000" placeholder="কয়েন"><input class="xin asis" id="os-gx" maxlength="60" placeholder="কেন? যেমন: ঈদ মোবারক" aria-label="উপহারের কথা"></div><button class="btn-action ow-w" id="os-gb">উপহার দাও</button>' +
+      (p.notice && p.notice.x ? '<p class="sheet-note">এখন আছে: ' + escHtml(p.notice.x) + '</p><button class="btn-action ow-w red" id="os-nd">এই খবরটা মুছে দাও</button>' : '') +
+      (p.gift && p.gift.c ? '<p class="sheet-note">এখন আছে: ' + escHtml(p.gift.x || 'উপহার') + ' · ' + toBn(p.gift.c) + ' কয়েন</p><button class="btn-action ow-w red" id="os-gd">এই উপহারটা মুছে দাও</button>' : '') + '<label class="xlab" for="os-gc">🎁 সবাইকে উপহার</label><div class="fr-row"><input class="xin asis" id="os-gc" type="number" inputmode="numeric" min="1" max="5000" placeholder="কয়েন"><input class="xin asis" id="os-gx" maxlength="60" placeholder="কেন? যেমন: ঈদ মোবারক" aria-label="উপহারের কথা"></div><button class="btn-action ow-w" id="os-gb">উপহার দাও</button>' +
       '<p class="xlab">চালু বা বন্ধ</p><div class="list-stack">' + FEAT.map(function(f) { return '<div class="row-card"><b>' + f[1] + '</b><button class="btn-action ' + (off[f[0]] ? 'ghost' : '') + '" data-f="' + f[0] + '">' + (off[f[0]] ? 'বন্ধ' : 'চালু') + '</button></div>'; }).join('') + '</div>' +
       '<label class="xlab" for="os-r">🤖 রোবটের Worker ঠিকানা</label><div class="fr-row"><input class="xin asis" id="os-r" maxlength="200" placeholder="https://…workers.dev"><button class="btn-action" id="os-rb">রাখো</button></div>' +
       '<label class="xlab" for="os-vu">✨ নতুন সংস্করণের কথা জানাও (এখন ' + toBn(BUILD) + ')</label><div class="fr-row"><input class="xin asis" id="os-vn" type="number" inputmode="numeric" placeholder="সংস্করণ" aria-label="সংস্করণ নম্বর"><input class="xin asis" id="os-vu" maxlength="200" placeholder="https:// লিংক"></div><button class="btn-action ow-w" id="os-vb">জানাও</button>' +
       '<label class="xlab" for="os-c">🌙 মেরামতের জন্য গেম বন্ধ</label><input class="xin asis" id="os-c" maxlength="120" placeholder="যেমন: রাত ৯টায় আবার খুলবে"><button class="btn-action ow-w ' + (cl.on ? '' : 'red') + '" id="os-cb">' + (cl.on ? 'আবার খুলে দাও' : 'সবার জন্য বন্ধ করো') + '</button>';
     q('#os-r').value = p.robot || ''; q('#os-vn').value = p.ver && p.ver.n || BUILD + 1; q('#os-vu').value = p.ver && p.ver.url || ''; q('#os-c').value = cl.x || '';
-    q('#os-nb').onclick = function() { var x = q('#os-n').value.trim(); if (x) put('notice', { id: id(), x: x }, 'খবর গেছে'); }; q('#os-gb').onclick = function() { var c = clamp(parseInt(q('#os-gc').value, 10) || 0, 0, 5000); if (c) put('gift', { id: id(), c: c, x: q('#os-gx').value.trim() || 'আজকের উপহার' }, 'উপহার গেছে'); };
+    q('#os-nb').onclick = function() { var x = q('#os-n').value.trim(); if (x) put('notice', { id: id(), x: x }, 'খবর গেছে'); }; if (q('#os-nd')) q('#os-nd').onclick = function() { if (confirm('এই খবরটা সবার কাছ থেকে মুছবে?')) put('notice', null, 'খবর মুছে গেছে'); }; if (q('#os-gd')) q('#os-gd').onclick = function() { if (confirm('এই উপহারটা মুছবে? (যারা আগেই কয়েন পেয়ে গেছে তাদের কয়েন ফিরবে না)')) put('gift', null, 'উপহার মুছে গেছে'); }; q('#os-gb').onclick = function() { var c = clamp(parseInt(q('#os-gc').value, 10) || 0, 0, 5000); if (c) put('gift', { id: id(), c: c, x: q('#os-gx').value.trim() || 'আজকের উপহার' }, 'উপহার গেছে'); };
     b.querySelectorAll('[data-f]').forEach(function(x) { x.onclick = function() { var f = x.dataset.f; x.disabled = true; put('off/' + f, off[f] ? null : true); }; });
     q('#os-rb').onclick = function() { var u = q('#os-r').value.trim().replace(/\/+$/, ''); if (u && !/^https:\/\//.test(u)) return showToast('ঠিকানা https:// দিয়ে শুরু হবে'); put('robot', u || null, u ? 'রোবট জোড়া লাগল' : 'ঠিকানা মোছা হয়েছে'); };
     q('#os-vb').onclick = function() { var n = parseInt(q('#os-vn').value, 10), u = q('#os-vu').value.trim(); if (u && !/^https:\/\//.test(u)) return showToast('লিংক https:// দিয়ে শুরু হবে'); if (n) put('ver', { n: n, url: u }); };
@@ -9526,7 +9537,7 @@ var Life = (function() {
   function cry(n, vol, pan) { ensureAudioCtx(); return Fauna.voice(n, vol, pan); }
   // ঘুরে আসো
   function rows() {
-    var spots = [['🕌', 'গ্রামের মাঝখান', 0, 4, '', 0, -48], ['🏠', 'আমার ঘরবাড়ি', -66, -2.6, '', -66, -14], ['🦁', 'চিড়িয়াখানা', 3.4, -56, '', 22, -76], ['⚽', 'খেলার মাঠ', 6.6, 68, '', 18, 70], ['🏺', 'পুরোনো পেশার পাড়া', 71.4, -50, '', 77, -20], ['🚉', 'নূরপুর স্টেশন', -179.6, 6, '', -184, -1], ['🚉', 'উত্তরপাড়া স্টেশন', -40, -174.6, '', -47, -179], ['🚉', 'দক্ষিণপাড়া স্টেশন', -40, 174.6, '', -47, 179], ['🚉', 'নদীপার স্টেশন', 89.6, 6, '', 92, -4], ['🍃', 'চা বাগান', -139, 49, '', -139, 70], ['⛰️', 'পাহাড়ি ঝরনা', -100, -62, '', -115.6, -75.6], ['🐅', 'সুন্দরবন', -226, 12, '', -252, 12], ['🔭', 'কটকা টাওয়ার', -238, 137, '', -240, 146], ['🛶', 'বনের নৌকাঘাট', -271, 6, '', -292, 10], ['🦁', 'সাফারি পার্ক', 206, -48, '', 206, -80], ['🏖️', 'কক্সবাজার', -8, 145, '', -14, 166], ['✈️', 'বিমানবন্দর', -75, 119, '', -75, 104], ['📍', 'সিরাজগঞ্জ', 108, 18, '', 128, -6], ['🏭', 'রূপপুর কেন্দ্র', 141, -120, '', 150, -140], ['🌾', 'ধানখেত', -56, 28, '', -70, 42]].concat(PLACES.map(function(p, i) { return [['🇧🇩', '🕊️', '🕌', '🏰', '🏛️'][i], p[0], p[1], p[2] + 11.5, p[3], p[1], p[2]]; })), S = SGO.map(function(q) { return [q[0], q[1], q[2], q[3], SPOTS.filter(function(s) { return s[0] === q[1]; })[0][3], q[4], q[5]]; }).concat(Siraj.LIST.map(function(q) { return [q[0], q[1], q[6], q[7], q[4], q[8], q[9]]; })), W = Wonders.LIST.map(function(p) { return [p[1], p[0], p[4], p[5], '', p[2], p[3], p[8]]; }), W = [['🏛️', 'কার্জন হল (ঢাকা বিশ্ববিদ্যালয়)', -80, -66, '', -80, -60], ['🏫', 'AB4 ভবন (DIU)', -100, 70, '', -100, 74], ['🛏️', 'YKSG-1 হল (DIU)', -100, 98, '', -100, 100]].concat(W); var nw = W.length; spots = W.concat(S, spots.filter(function(s) { return s[1] !== 'সিরাজগঞ্জ'; })); spots.nw = nw; spots.ns = nw + S.length; return spots;
+    var spots = [['🕌', 'গ্রামের মাঝখান', 0, 4, '', 0, -48], ['🏠', 'আমার ঘরবাড়ি', -66, -2.6, '', -66, -14], ['🦁', 'চিড়িয়াখানা', 3.4, -56, '', 22, -76], ['⚽', 'খেলার মাঠ', 6.6, 68, '', 18, 70], ['🏺', 'পুরোনো পেশার পাড়া', 71.4, -50, '', 77, -20], ['🚉', 'নূরপুর স্টেশন', -179.6, 6, '', -184, -1], ['🚉', 'উত্তরপাড়া স্টেশন', -40, -174.6, '', -47, -179], ['🚉', 'দক্ষিণপাড়া স্টেশন', -40, 174.6, '', -47, 179], ['🚉', 'নদীপার স্টেশন', 89.6, 6, '', 92, -4], ['🍃', 'চা বাগান', -139, 49, '', -139, 70], ['⛰️', 'পাহাড়ি ঝরনা', -100, -62, '', -115.6, -75.6], ['🐅', 'সুন্দরবন', -226, 12, '', -252, 12], ['🔭', 'কটকা টাওয়ার', -238, 137, '', -240, 146], ['🛶', 'বনের নৌকাঘাট', -271, 6, '', -292, 10], ['🦁', 'সাফারি পার্ক', 206, -48, '', 206, -80], ['🏖️', 'কক্সবাজার', -8, 145, '', -14, 166], ['✈️', 'বিমানবন্দর', -75, 119, '', -75, 104], ['📍', 'সিরাজগঞ্জ', 108, 18, '', 128, -6], ['🏭', 'রূপপুর কেন্দ্র', 141, -120, '', 150, -140], ['🌾', 'ধানখেত', -56, 28, '', -70, 42]].concat(PLACES.map(function(p, i) { return [['🇧🇩', '🕊️', '🕌', '🏰', '🏛️'][i], p[0], p[1], p[2] + 11.5, p[3], p[1], p[2]]; })), S = SGO.map(function(q) { return [q[0], q[1], q[2], q[3], SPOTS.filter(function(s) { return s[0] === q[1]; })[0][3], q[4], q[5]]; }).concat(Siraj.LIST.map(function(q) { return [q[0], q[1], q[6], q[7], q[4], q[8], q[9]]; })), W = Wonders.LIST.map(function(p) { return [p[1], p[0], p[4], p[5], '', p[2], p[3], p[8]]; }), W = [['🏛️', 'কার্জন হল (ঢাকা বিশ্ববিদ্যালয়)', -80, -52, '', -80, -72], ['🏫', 'AB4 ভবন (DIU)', -100, 80, '', -100, 60], ['🛏️', 'YKSG-1 হল (DIU)', -100, 98, '', -100, 86]].concat(W); var nw = W.length; spots = W.concat(S, spots.filter(function(s) { return s[1] !== 'সিরাজগঞ্জ'; })); spots.nw = nw; spots.ns = nw + S.length; return spots;
   }
   function travel() {
     var spots = rows(), nw = spots.nw, m = Ui.sheet('modal-travel', '🧭 ঘুরে আসো', '<p class="sheet-note">🌍 বিশ্বের বিখ্যাত জায়গা</p><div class="tv-grid">' + spots.map(function(s, i) { return (i === nw ? '</div><p class="sheet-note">🧵 সিরাজগঞ্জ ঘুরি</p><div class="tv-grid">' : i === spots.ns ? '</div><p class="sheet-note">🇧🇩 আমাদের গ্রাম ও দেশ</p><div class="tv-grid">' : '') + '<button data-i="' + i + '"><i>' + s[0] + '</i><span>' + s[1] + '</span></button>'; }).join('') + '</div>');
@@ -9770,9 +9781,9 @@ function openExploreMapModal() {
   out.push('<ellipse cx="-45" cy="0" rx="140" ry="180" fill="none" stroke="#4a3a2a" stroke-width="3"/><ellipse cx="-45" cy="0" rx="140" ry="180" fill="none" stroke="#f3e6c8" stroke-width="1.6" stroke-dasharray="3 3"/>');
   Town.list.forEach(function(b) { out.push('<rect x="' + f(-b.w / 2) + '" y="' + f(-b.d / 2) + '" width="' + b.w + '" height="' + b.d + '" rx=".8" fill="#b4452f" stroke="#fff5dc" stroke-width=".7" transform="translate(' + b.x + ' ' + b.z + ') rotate(' + f(-b.yaw * 57.296) + ')"/>'); });
   var near = [['masjid', -7.5, -12], ['madrasa', -8, 12], ['school', -8.4, 34], ['bari', -33, 12], ['mela', 6.5, -36], ['boimela', 6.8, -12], ['market', 14, 10], ['banyan', 7.5, 34], ['ghat', 26.5, 10], ['dua', 2.6, -48]].map(function(p) { var q = E[p[0]]; return { i: q.icon, n: q.name, x: q.x, z: q.z, tx: p[1], tz: p[2] }; });
-  var far = [['🏠', 'আমার ঘরবাড়ি', -66, -12, -66, -2.6], ['🦁', 'চিড়িয়াখানা', 22, -76, 3.4, -56], ['⚽', 'খেলার মাঠ', 15, 70, 6.6, 68], ['🏺', 'পুরোনো পেশা', 78, -20, 71.4, -24], ['🚉', 'নূরপুর স্টেশন', -181, 0, -179.6, 6], ['🚉', 'উত্তরপাড়া স্টেশন', -45, -176, -40, -174.6], ['🚉', 'দক্ষিণপাড়া স্টেশন', -45, 176, -40, 174.6], ['🚉', 'নদীপার স্টেশন', 91, 0, 89.6, 6], ['🍃', 'চা বাগান', -139, 68, -139, 49], ['⛰️', 'পাহাড়ি ঝরনা', -118, -78, -100, -62], ['🌳', 'সুন্দরবনের পথ', -196, 14, -205, 13], ['🏖️', 'সৈকত', -14, 150, -8, 145], ['✈️', 'বিমানবন্দর', -75, 113, -75, 119], ['🌉', 'যমুনা সেতু', 180, 18, 166, 18], ['🏭', 'রূপপুর কেন্দ্র', 150, -140, 141, -120], ['🇧🇩', 'শহীদ মিনার', -95, -120, -95, -108]].map(function(p) { return { i: p[0], n: p[1], x: p[2], z: p[3], tx: p[4], tz: p[5] }; });
+  var far = [['🏛️', 'ঢাকা বিশ্ববিদ্যালয়: কার্জন হল', -80, -72, -80, -52], ['🏫', 'দাফোদিল: AB4 ভবন', -100, 60, -100, 80], ['🛏️', 'দাফোদিল: YKSG-1 ছেলেদের হল', -100, 86, -100, 98], ['🏠', 'আমার ঘরবাড়ি', -66, -12, -66, -2.6], ['🦁', 'চিড়িয়াখানা', 22, -76, 3.4, -56], ['⚽', 'খেলার মাঠ', 15, 70, 6.6, 68], ['🏺', 'পুরোনো পেশা', 78, -20, 71.4, -24], ['🚉', 'নূরপুর স্টেশন', -181, 0, -179.6, 6], ['🚉', 'উত্তরপাড়া স্টেশন', -45, -176, -40, -174.6], ['🚉', 'দক্ষিণপাড়া স্টেশন', -45, 176, -40, 174.6], ['🚉', 'নদীপার স্টেশন', 91, 0, 89.6, 6], ['🍃', 'চা বাগান', -139, 68, -139, 49], ['⛰️', 'পাহাড়ি ঝরনা', -118, -78, -100, -62], ['🌳', 'সুন্দরবনের পথ', -196, 14, -205, 13], ['🏖️', 'সৈকত', -14, 150, -8, 145], ['✈️', 'বিমানবন্দর', -75, 113, -75, 119], ['🌉', 'যমুনা সেতু', 180, 18, 166, 18], ['🏭', 'রূপপুর কেন্দ্র', 150, -140, 141, -120], ['🇧🇩', 'শহীদ মিনার', -95, -120, -95, -108]].map(function(p) { return { i: p[0], n: p[1], x: p[2], z: p[3], tx: p[4], tz: p[5] }; });
   var wide = Wonders.LIST.map(function(p) { return { i: p[1], n: p[0], x: p[2], z: p[3], tx: p[4], tz: p[5] }; }).concat([['🐅', 'সুন্দরবন', -238, -30, -226, 12], ['🔭', 'কটকা টাওয়ার', -240, 146, -238, 137], ['🛶', 'বনের নৌকাঘাট', -274, 2, -271, 6], ['🔭', 'হিরণ পয়েন্ট', -324, 34, -321, 28], ['🦁', 'সাফারি পার্ক', 206, -56, 206, -48], ['🐘', 'হাতির পাল', 292, -68, 280, -58], ['🦩', 'ফ্ল্যামিঙ্গো বিল', 232, -152, 232, -138]].map(function(p) { return { i: p[0], n: p[1], x: p[2], z: p[3], tx: p[4], tz: p[5] }; }));
-  var pts = mapWide === 2 ? near.slice(0, 1).concat(wide, far.filter(function(p) { return /ঘরবাড়ি|বিমান|ঝরনা|রূপপুর|সৈকত/.test(p.n); })) : mapWide ? near.slice(0, 1).concat(far) : near.concat(far.slice(0, 4)), c = Rail.cars && Rail.cars()[0];
+  var pts = mapWide === 2 ? near.slice(0, 1).concat(wide, far.filter(function(p) { return /ঘরবাড়ি|বিমান|ঝরনা|রূপপুর|সৈকত|কার্জন|দাফোদিল/.test(p.n); })) : mapWide ? near.slice(0, 1).concat(far) : near.concat(far.slice(0, 4)), c = Rail.cars && Rail.cars()[0];
   pts.forEach(function(p, k) { p.k = k; if (p.x < B[0] + 3 * s || p.x > B[0] + 97 * s || p.z < B[1] + 5 * s || p.z > B[1] + 97 * s) p.off = 1; if (!p.off) out.push('<g data-p="' + k + '" style="cursor:pointer"><circle cx="' + p.x + '" cy="' + p.z + '" r="' + f(4.6 * s) + '" fill="#fff5dc" stroke="#103a31" stroke-width="' + f(.7 * s) + '"/><text x="' + p.x + '" y="' + f(p.z + 1.9 * s) + '" font-size="' + f(5.2 * s) + '" text-anchor="middle">' + p.i + '</text></g>'); });
   if (c && mapWide) out.push('<text x="' + f(c.position.x) + '" y="' + f(c.position.z + 6) + '" font-size="19" text-anchor="middle">🚂</text>');
   Object.keys(Net.peers).forEach(function(k) { var p = Net.peers[k]; out.push('<circle cx="' + f(p.x) + '" cy="' + f(p.z) + '" r="' + f(2.4 * s) + '" fill="#1a77a3" stroke="#fff" stroke-width="' + f(.7 * s) + '"/>'); });
@@ -9881,9 +9892,17 @@ var Race = (function() {
   function players(r) { return r && r.p ? Object.keys(r.p).sort() : []; }
   function draw() {
     var b = q('#race-b'); if (!b) return;
+    if (!code && pickKind === 'boat') { // নৌকা বাইচ: বন্ধু বা রোবট দিয়ে, বন্ধুদের খেলার ভেতরেই
+      b.innerHTML = '<p class="sheet-note">নৌকা বাইচ: ২ থেকে ১০ জন। বন্ধু না থাকলে রোবট দিয়ে ভরা হবে।</p>' +
+        '<div class="tab-row">' + [['tap', 'টেপ-দৌড়'], ['dice', 'পাশা-দৌড়'], ['boat', '🚣 নৌকা বাইচ']].map(function(x) { return '<button class="tab-btn' + (pickKind === x[0] ? ' active' : '') + '" data-k="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<button class="btn-action" id="boat-open">🚣 বাইচ শুরু করো</button>';
+      b.querySelectorAll('[data-k]').forEach(function(x) { x.onclick = function() { pickKind = x.dataset.k; draw(); }; });
+      q('#boat-open').onclick = function() { var m = document.getElementById('modal-race'); if (m) m.classList.add('hidden'); if (typeof BoatRace !== 'undefined') BoatRace.lobby(); };
+      return;
+    }
     if (!code) {
       b.innerHTML = '<p class="sheet-note">একজন খেলা বানাবে, বাকিরা কোড লিখে যোগ দেবে। ২ থেকে ১০ জন একসাথে খেলতে পারবে।</p>' +
-        '<div class="tab-row">' + [['tap', 'টেপ-দৌড়'], ['dice', 'পাশা-দৌড়']].map(function(x) { return '<button class="tab-btn' + (pickKind === x[0] ? ' active' : '') + '" data-k="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="tab-row">' + [['tap', 'টেপ-দৌড়'], ['dice', 'পাশা-দৌড়'], ['boat', '🚣 নৌকা বাইচ']].map(function(x) { return '<button class="tab-btn' + (pickKind === x[0] ? ' active' : '') + '" data-k="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
         (pickKind === 'tap' ? '<div class="tab-row">' + ICONS.map(function(x) { return '<button class="tab-btn' + (pickIcon === x[0] ? ' active' : '') + '" data-i="' + x[0] + '">' + x[0] + ' ' + x[1] + '</button>'; }).join('') + '</div>' : '') +
         '<button class="btn-action" id="race-new">নতুন খেলা বানাও</button>' +
         '<form class="fr-row" style="margin-top:12px"><input class="xin asis" id="race-c" maxlength="6" autocapitalize="characters" placeholder="কোড লেখো" aria-label="খেলার কোড"><button class="btn-action blue" type="submit">যোগ দাও</button></form><p class="nm-err" role="alert"></p>';
@@ -10238,6 +10257,293 @@ var DelAcc = (function() {
   return {};
 })();
 
+/* ===== নৌকা বাইচ (প্রতিযোগিতা) — ধাপ ২: ২–১০ জন, রোবট, মানচিত্র, আইটেম, ছেলে/মেয়ে চরিত্র, প্রভাব, শব্দ, দ্রুত কথা ===== */
+var BoatRace = (function() {
+  var L = 520, STEP = 2.2, MAXV = 15, DRAG = 1.1, SPAWN = 34;
+  var MAPS = {
+    river: { name: '🌊 নদী', w: 92, lane: 5.2, water: 0x1d6fa3, bank: 0x4d7c3a, sky: 0x9fd8f0, fog: 0x9fd8f0, sun: 0xfff3dc },
+    canal: { name: '🌿 খাল', w: 44, lane: 3.6, water: 0x3f7f4f, bank: 0x6b8e3a, sky: 0xf4c27a, fog: 0xf4c27a, sun: 0xffd6a0 }
+  };
+  var TIMES = { day: { name: '☀️ সকাল', sun: 1 }, eve: { name: '🌇 সন্ধ্যা', sun: .5 } };
+  var cfg = { n: 4, boy: true, map: 'river', time: 'day' };
+  var touching = false, tiltOn = false, tiltBase = null, tiltVal = 0, sbtn = null;
+  var st = null, ren = null, scn = null, cam = null, cv = null, hud = null, btn = null, chat = null, raf = 0, geo = null;
+  var BOTS = ['রোবট রাফি', 'রোবট নূর', 'রোবট সাবা', 'রোবট জামাল', 'রোবট ফাতেমা', 'রোবট করিম', 'রোবট আয়েশা', 'রোবট তারেক', 'রোবট মিনা'];
+  var BOT_FACE = ['🧔', '👩', '👴', '👵', '🧑', '👨', '👧', '👦', '🧓'];
+  var COLS = [0xef4444, 0x3b82f6, 0x22c55e, 0xeab308, 0xa855f7, 0xf97316, 0x06b6d4, 0xec4899, 0x84cc16, 0x64748b];
+  var PHRASES = ['💪 জোরে চলো!', '😂 হায়রে!', '🙂 ভালো যাচ্ছে', '🌟 আমিই জিতবো'];
+  var BOT_LINES = ['হা হা, ধরে ফেলো!', 'উফ, পিছলে গেলাম!', 'এই তো এলাম!', 'দারুণ বৈঠা!'];
+  function ready() { return typeof THREE !== 'undefined' && typeof Ui !== 'undefined'; }
+  function tone(f, d, t, v, e) { try { playTone(f, d, t || 'triangle', v || .04, e); } catch (x) {} }
+
+  // ---- লবি: সংখ্যা, চরিত্র, মানচিত্র, সময় ----
+  function chips(list, cur, key) {
+    return list.map(function(x) { return '<button data-' + key + '="' + x[0] + '" class="' + (x[0] === cur ? 'active' : '') + '"><span>' + x[1] + '</span></button>'; }).join('');
+  }
+  function lobby() {
+    var counts = []; for (var k = 2; k <= 10; k++) counts.push([k, k + ' জন']);
+    var html = '<p class="sheet-note">২ থেকে ১০ জন। বন্ধু না থাকলে রোবট দিয়ে ভরা হবে।</p>' +
+      '<p class="xlab">কতজন খেলবে</p><div class="tv-grid" id="bt-n">' + counts.map(function(c) { return '<button data-n="' + c[0] + '" class="' + (c[0] === cfg.n ? 'active' : '') + '"><i>' + c[0] + '</i><span>জন</span></button>'; }).join('') + '</div>' +
+      '<p class="xlab">চরিত্র</p><div class="dn-row" id="bt-c">' + chips([['boy', '👦 ছেলে'], ['girl', '👧 মেয়ে']], cfg.boy ? 'boy' : 'girl', 'c') + '</div>' +
+      '<p class="xlab">মানচিত্র</p><div class="dn-row" id="bt-m">' + chips([['river', MAPS.river.name], ['canal', MAPS.canal.name]], cfg.map, 'm') + '</div>' +
+      '<p class="xlab">সময়</p><div class="dn-row" id="bt-t">' + chips([['day', TIMES.day.name], ['eve', TIMES.eve.name]], cfg.time, 't') + '</div>' +
+      '<p class="sheet-note" id="bt-who"></p><button class="btn-action" id="bt-go" style="width:100%">বাইচ শুরু করো</button>';
+    var m = Ui.sheet('modal-boat', '🚣 নৌকা বাইচ', html);
+    function sel(attr, key, val) { m.querySelectorAll('[data-' + attr + ']').forEach(function(b) { b.classList.toggle('active', b.dataset[attr] === String(val)); }); }
+    m.querySelectorAll('[data-n]').forEach(function(b) { b.onclick = function() { cfg.n = +b.dataset.n; sel('n', 'n', cfg.n); who(m); }; });
+    m.querySelectorAll('[data-c]').forEach(function(b) { b.onclick = function() { cfg.boy = b.dataset.c === 'boy'; sel('c', 'c', b.dataset.c); }; });
+    m.querySelectorAll('[data-m]').forEach(function(b) { b.onclick = function() { cfg.map = b.dataset.m; sel('m', 'm', cfg.map); }; });
+    m.querySelectorAll('[data-t]').forEach(function(b) { b.onclick = function() { cfg.time = b.dataset.t; sel('t', 't', cfg.time); }; });
+    who(m);
+    m.querySelector('#bt-go').onclick = function() { if (cfg.n < 2) return; m.classList.add('hidden'); start(); };
+  }
+  function who(m) { m.querySelector('#bt-who').textContent = 'তুমি + ' + (cfg.n - 1) + ' জন ' + (cfg.n > 1 ? 'রোবট' : ''); }
+
+  // ---- ৩D দৃশ্য ও বোতাম ----
+  function setup() {
+    if (cv) return;
+    cv = document.createElement('canvas'); cv.id = 'boat-cv';
+    cv.setAttribute('style', 'position:fixed;inset:0;width:100vw;height:100vh;z-index:400;touch-action:none;display:none');
+    document.body.appendChild(cv);
+    ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+    ren.setPixelRatio(Math.min(devicePixelRatio, 2)); ren.setSize(innerWidth, innerHeight, false);
+    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .1, 800);
+    scn.add(new THREE.HemisphereLight(0xffffff, 0x6b8f4e, .9));
+    geo = new THREE.SphereGeometry(.22, 5, 4);
+    hud = document.createElement('div');
+    hud.setAttribute('style', 'position:fixed;left:0;right:0;top:0;z-index:401;padding:12px;color:#fff;font-weight:700;text-shadow:0 2px 4px rgba(0,0,0,.5);display:none;pointer-events:none');
+    document.body.appendChild(hud);
+    btn = document.createElement('button');
+    btn.setAttribute('style', 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:402;padding:16px 30px;border-radius:22px;border:0;background:#f59e0b;color:#1f1300;font-size:19px;font-weight:800;box-shadow:0 5px 0 #b45309;display:none');
+    btn.textContent = '🛶 বৈঠা মারো!';
+    document.body.appendChild(btn);
+    // দ্রুত কথা: বোতাম, নিজের নৌকার উপরে বুদবুদ দেখায়
+    chat = document.createElement('div');
+    chat.setAttribute('style', 'position:fixed;left:8px;bottom:100px;z-index:402;display:none;flex-direction:column;gap:6px');
+    PHRASES.forEach(function(t) {
+      var b = document.createElement('button'); b.textContent = t; b.type = 'button';
+      b.setAttribute('style', 'padding:8px 10px;border-radius:12px;border:0;background:#fffbeb;color:#14532d;font-weight:700;font-size:13px;box-shadow:0 2px 0 #d6c48a;text-align:left');
+      b.onclick = function(e) { e.stopPropagation(); if (st && st.me) bubble(st.me, t); };
+      chat.appendChild(b);
+    });
+    document.body.appendChild(chat);
+    btn.addEventListener('pointerdown', function(e) { e.preventDefault(); row(); });
+    cv.addEventListener('pointerdown', function(e) { touching = true; steer(e.clientX); });
+    cv.addEventListener('pointermove', function(e) { if (touching) steer(e.clientX); });
+    cv.addEventListener('pointerup', function() { touching = false; });
+    cv.addEventListener('pointercancel', function() { touching = false; });
+    sbtn = document.createElement('button'); sbtn.type = 'button'; sbtn.textContent = '📱 ফোন কাত';
+    sbtn.setAttribute('style', 'position:fixed;right:10px;top:10px;z-index:403;padding:8px 12px;border-radius:12px;border:0;background:#fff;color:#0f172a;font-weight:700;font-size:13px;box-shadow:0 2px 0 #94a3b8;display:none');
+    sbtn.onclick = function(e) { e.stopPropagation(); toggleTilt(); };
+    document.body.appendChild(sbtn);
+    addEventListener('resize', function() { if (!ren) return; ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
+  }
+  var MAXL = 2;
+  // আঙুলের অবস্থান সরাসরি লেন: বাম = -MAXL, ডান = +MAXL (পর্দার ডানদিকে = ধনাত্মক)
+  function steer(x) { if (!st || st.me.fin) return; st.me.want = clampL((x / innerWidth * 2 - 1) * MAXL); }
+  function onOrient(e) { if (!tiltOn || e.gamma == null) return; if (tiltBase == null) tiltBase = e.gamma; tiltVal = Math.max(-1, Math.min(1, (e.gamma - tiltBase) / 20)); }
+  function tiltGo() { tiltBase = null; tiltOn = true; addEventListener('deviceorientation', onOrient); if (sbtn) sbtn.textContent = '📱 ফোন কাত: চালু'; }
+  function toggleTilt() {
+    if (tiltOn) { tiltOn = false; removeEventListener('deviceorientation', onOrient); sbtn.textContent = '📱 ফোন কাত'; return; }
+    var DO = window.DeviceOrientationEvent;
+    if (!DO) { alert('এই ফোনে কাত-সেন্সর নেই। আঙুল দিয়ে সরাও।'); return; }
+    if (typeof DO.requestPermission === 'function') { DO.requestPermission().then(function(r) { if (r === 'granted') tiltGo(); else alert('সেন্সর অনুমতি দেওয়া হয়নি'); }).catch(function() { alert('সেন্সর চালু হয়নি'); }); }
+    else tiltGo();
+  }
+  function laneBar(m) { var pct = (clampL(m.want) / (MAXL || 1) + 1) * 50; return '<div style="position:relative;height:6px;margin:10px 24px 0;background:rgba(255,255,255,.35);border-radius:4px"><i style="position:absolute;top:-6px;left:calc(' + pct + '% - 9px);width:18px;height:18px;border-radius:50%;background:#fde047;border:2px solid #0f172a;display:block"></i></div>'; }
+  function clampL(v) { return Math.max(-MAXL, Math.min(MAXL, v)); }
+  function row() { if (!st || st.done || st.countdown > 0) return; st.me.swing = 1; st.me.v = Math.min(MAXV, st.me.v + STEP); tone(520 + Math.random() * 120, .07); spray(st.me.x, st.me.p, 5); }
+
+  function label(text, size) {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 96; var x = c.getContext('2d');
+    x.fillStyle = 'rgba(0,0,0,.45)'; x.beginPath(); x.roundRect ? x.roundRect(4, 4, 248, 88, 22) : x.rect(4, 4, 248, 88); x.fill();
+    x.fillStyle = '#fff'; x.font = 'bold ' + (size || 34) + 'px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, 48);
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+    sp.scale.set(6, 2.25, 1); return sp;
+  }
+  function emojiSprite(e, s) {
+    var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'); x.font = '96px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 64, 70);
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); sp.scale.set(s || 2.4, s || 2.4, 1); return sp;
+  }
+  var SKIN = [0xf1c27d, 0xe0ac69, 0xc68642, 0x8d5524];
+  function boat(col, sex) {
+    var g = new THREE.Group();
+    var wood = new THREE.MeshStandardMaterial({ color: 0x8b4513, roughness: .7 });
+    var plank = new THREE.MeshStandardMaterial({ color: 0xc8894a, roughness: .8 });
+    var paint = new THREE.MeshStandardMaterial({ color: col, roughness: .5 });
+    var skin = new THREE.MeshStandardMaterial({ color: SKIN[Math.floor(Math.random() * SKIN.length)], roughness: .8 });
+    var dark = new THREE.MeshStandardMaterial({ color: 0x1f1410, roughness: .6 });
+    var lamp = new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xffa500, emissiveIntensity: .6 });
+    // নৌকার খোল: পাশের রেখা থেকে বাঁকানো, সামনে সূচালো (ধনু)
+    var sh = new THREE.Shape();
+    sh.moveTo(-3.6, 1.5); sh.lineTo(3.4, 1.5); sh.quadraticCurveTo(5.0, 1.3, 4.4, .25); sh.lineTo(-3.0, .05); sh.quadraticCurveTo(-4.9, .9, -3.6, 1.5);
+    var hg = new THREE.ExtrudeGeometry(sh, { depth: 2.2, bevelEnabled: true, bevelSize: .15, bevelThickness: .15, bevelSegments: 2, curveSegments: 14 });
+    hg.translate(0, 0, -1.1);
+    var hull = new THREE.Mesh(hg, wood); hull.rotation.y = -Math.PI / 2; g.add(hull);
+    // রঙিন কিনারা
+    var gw = new THREE.Mesh(new THREE.BoxGeometry(2.3, .22, 6.6), paint); gw.position.y = 1.72; g.add(gw);
+    // বসার তক্তা
+    [-2.2, 0, 2.2].forEach(function(z) { var t = new THREE.Mesh(new THREE.BoxGeometry(2.0, .16, .5), plank); t.position.set(0, 1.78, z); g.add(t); });
+    // সামনে পতাকার খুঁটি ও পতাকা, পেছনে লণ্ঠন
+    var pole = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.8, .12), wood); pole.position.set(0, 2.6, 3.6); g.add(pole);
+    var flag = new THREE.Mesh(new THREE.BoxGeometry(.08, .7, 1.2), paint); flag.position.set(0, 3.2, 4.2); g.add(flag);
+    var lp = new THREE.Mesh(new THREE.BoxGeometry(.1, .8, .1), wood); lp.position.set(0, 2.0, -3.8); g.add(lp);
+    var lt = new THREE.Mesh(new THREE.SphereGeometry(.3, 10, 8), lamp); lt.position.set(0, 2.5, -3.8); g.add(lt);
+    // মানুষ: শরীর, মাথা, চুল, চোখ, হাসি
+    var torso = new THREE.Mesh(new THREE.CylinderGeometry(.55, .65, 1.5, 12), paint); torso.position.set(0, 2.55, 0); g.add(torso);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(.5, 14, 10), skin); head.position.set(0, 3.7, 0); g.add(head);
+    var hair = new THREE.Mesh(new THREE.SphereGeometry(.54, 14, 8), dark); hair.scale.set(1, .7, 1.05); hair.position.set(0, 3.95, -.05); g.add(hair);
+    [-.17, .17].forEach(function(x) { var e = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), dark); e.position.set(x, 3.72, .44); g.add(e); });
+    var mouth = new THREE.Mesh(new THREE.BoxGeometry(.22, .05, .05), new THREE.MeshStandardMaterial({ color: 0x9b2c2c })); mouth.position.set(0, 3.5, .47); g.add(mouth);
+    if (sex === 'girl') {
+      var tail = new THREE.Mesh(new THREE.SphereGeometry(.3, 10, 8), dark); tail.position.set(0, 3.5, -.55); g.add(tail);
+      var long = new THREE.Mesh(new THREE.SphereGeometry(.5, 12, 8), dark); long.scale.set(1, 1.6, 1); long.position.set(0, 3.4, -.22); g.add(long);
+      var rib = new THREE.Mesh(new THREE.SphereGeometry(.16, 8, 6), new THREE.MeshStandardMaterial({ color: 0xf472b6 })); rib.position.set(0, 4.05, -.45); g.add(rib);
+    }
+    // বৈঠা: কাঁধের বিন্দু থেকে ঘোরে, ব্লেড পানিতে
+    var pivot = new THREE.Group(); pivot.position.set(.65, 3.0, 0); g.add(pivot);
+    var arm = new THREE.Mesh(new THREE.BoxGeometry(.3, 1.4, .3), skin); arm.position.set(0, -.7, 0); pivot.add(arm);
+    var shaft = new THREE.Mesh(new THREE.BoxGeometry(.16, 2.8, .16), wood); shaft.position.set(.55, -1.6, 0); pivot.add(shaft);
+    var blade = new THREE.Mesh(new THREE.BoxGeometry(.7, 1.0, .1), plank); blade.position.set(.55, -3.0, 0); pivot.add(blade);
+    g.userData.paddle = pivot;
+    scn.add(g); return g;
+  }
+  function mapSetup(mp, tm) {
+    scn.background = new THREE.Color(mp.sky); scn.fog = new THREE.Fog(mp.fog, 110, 380);
+    var sun = new THREE.DirectionalLight(mp.sun, .8 * tm.sun); sun.position.set(-30, 60, 20); scn.add(sun);
+    var water = new THREE.Mesh(new THREE.PlaneGeometry(mp.w, L + 200), new THREE.MeshStandardMaterial({ color: mp.water, roughness: .4 }));
+    water.rotation.x = -Math.PI / 2; water.position.set(0, 0, L / 2); scn.add(water);
+    [-1, 1].forEach(function(s) { var bank = new THREE.Mesh(new THREE.BoxGeometry(60, 2, L + 200), new THREE.MeshStandardMaterial({ color: mp.bank })); bank.position.set(s * (mp.w / 2 + 30), 0, L / 2); scn.add(bank); });
+    var fin = new THREE.Mesh(new THREE.BoxGeometry(mp.w, .3, 2), new THREE.MeshStandardMaterial({ color: 0xffffff })); fin.position.set(0, .2, L); scn.add(fin);
+    [-mp.w / 2, mp.w / 2].forEach(function(x) { var p = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 8, 8), new THREE.MeshStandardMaterial({ color: 0xb45309 })); p.position.set(x, 4, L); scn.add(p); });
+    for (var i = 0; i < 26; i++) { var t = new THREE.Mesh(new THREE.SphereGeometry(4 + (i % 3), 8, 6), new THREE.MeshStandardMaterial({ color: i % 2 ? 0x2f855a : 0x3f8f4f })); t.position.set((i % 2 ? 1 : -1) * (mp.w / 2 + 14 + (i % 4) * 4), 3, -20 + i * 22); scn.add(t); }
+  }
+  function clearScene() { while (scn.children.length) scn.remove(scn.children[0]); scn.background = null; scn.fog = null; }
+
+  // ---- আইটেম আর প্রভাব ----
+  function spawnItems(mp) {
+    var items = [];
+    for (var z = 40; z < L - 30; z += SPAWN) {
+      var it = { z: z + Math.random() * 10, x: (Math.random() - .5) * (mp.w - 14), kind: Math.random() < .6 ? 'boost' : 'log', taken: false };
+      var g = new THREE.Group();
+      if (it.kind === 'boost') { var bx = new THREE.Mesh(new THREE.BoxGeometry(1.6, .8, 1.6), new THREE.MeshStandardMaterial({ color: 0xf59e0b })); g.add(bx); g.add(emojiSprite('🍍', 2.2)); }
+      else { var lg = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, 3.2, 8), new THREE.MeshStandardMaterial({ color: 0x7c4a21 })); lg.rotation.z = Math.PI / 2; g.add(lg); g.add(emojiSprite('🪵', 2)); }
+      g.position.set(it.x, .8, it.z); scn.add(g); it.g = g; items.push(it);
+    }
+    return items;
+  }
+  function spray(x, z, n) {
+    for (var i = 0; i < n; i++) {
+      var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true }));
+      m.position.set(x, .6, z); scn.add(m);
+      st && st.parts.push({ m: m, vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 2, vz: (Math.random() - .5) * 2, life: .6 });
+    }
+  }
+  function bubble(b, text) {
+    if (b.bub) { b.g.remove(b.bub); }
+    var sp = label(text, 28); sp.position.set(0, 6.6, 0); b.g.add(sp); b.bub = sp; b.bubT = 2.4;
+  }
+
+  // ---- বাইচ শুরু ----
+  function start() {
+    setup(); var mp = MAPS[cfg.map], tm = TIMES[cfg.time], n = cfg.n;
+    cv.style.display = 'block'; hud.style.display = 'block'; btn.style.display = 'block'; chat.style.display = 'flex'; sbtn.style.display = 'block';
+    touching = false; clearScene(); scn.add(new THREE.HemisphereLight(0xffffff, 0x6b8f4e, .9)); mapSetup(mp, tm);
+    var spacing = Math.min(mp.lane, (mp.w - 10) / Math.max(1, n));
+    MAXL = (n - 1) / 2;
+    var boats = [];
+    for (var i = 0; i < n; i++) {
+      var lane = i - (n - 1) / 2, face = i ? BOT_FACE[(i - 1) % BOT_FACE.length] : (cfg.boy ? '👦' : '👧');
+      var b = { i: i, name: i ? BOTS[(i - 1) % BOTS.length] : 'তুমি', lane: lane, want: lane, x: -lane * spacing, p: 0, v: 0, skill: i ? .85 + Math.random() * .3 : 1, fin: 0, me: i === 0, g: boat(COLS[i], i ? (i % 2 ? 'boy' : 'girl') : (cfg.boy ? 'boy' : 'girl')), acc: 0, cd: 0 };
+      b.g.add(label(b.name, 30).translateY(4)); b.g.children[b.g.children.length - 1].position.y = 5; boats.push(b);
+    }
+    st = { boats: boats, me: boats[0], t: 0, done: false, last: performance.now(), countdown: 3, items: spawnItems(mp), parts: [], spacing: spacing, mp: mp, tm: tm, cheer: 0 };
+    tone(440, .12, 'square', .04);
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+  }
+  function rank() { return st.boats.slice().sort(function(a, b) { if (a.fin && b.fin) return a.fin - b.fin; if (a.fin) return -1; if (b.fin) return 1; return b.p - a.p; }); }
+
+  function collect(b) {
+    st.items.forEach(function(it) {
+      if (it.taken) return;
+      if (Math.abs(it.z - b.p) < 2.2 && Math.abs(it.x - b.x) < 2.4) {
+        it.taken = true; scn.remove(it.g);
+        if (it.kind === 'boost') { b.v = Math.min(MAXV + 3, b.v + 6); tone(900, .08, 'sine', .05); }
+        else { b.v *= .4; tone(160, .25, 'sawtooth', .06); spray(b.x, b.p, 12); if (!b.me && Math.random() < .5) bubble(b, BOT_LINES[Math.floor(Math.random() * BOT_LINES.length)]); }
+        spray(b.x, b.p, 6);
+        if (b.me) st.note = it.kind === 'boost' ? '🍍 আনারস! জোরে!' : '🪵 কাঠে আটকালে!';
+        st.noteT = 1.6;
+      }
+    });
+  }
+  function frame(now) {
+    if (!st) return; raf = requestAnimationFrame(frame);
+    var dt = Math.min(.05, (now - st.last) / 1000); st.last = now;
+    if (st.countdown > 0) { st.countdown -= dt; if (st.countdown <= 0) tone(880, .2, 'triangle', .06); }
+    if (st.countdown <= 0 && !st.done) {
+      st.t += dt;
+      if (tiltOn && !touching && !st.me.fin) st.me.want = clampL(tiltVal * MAXL);
+      st.boats.forEach(function(b) {
+        if (!b.me && !b.fin) {
+          b.acc += dt * (b.skill * 9 + Math.random() * 3);
+          if (b.acc > 1.2) { b.acc = 0; b.swing = 1; b.v = Math.min(MAXV, b.v + STEP * .6); }
+          b.want += (b.lane - b.want) * .01 + (Math.random() - .5) * .02; b.want = clampL(b.want);
+        }
+        b.swing = Math.max(0, (b.swing || 0) - dt * 2.2);
+        if (b.g.userData.paddle) b.g.userData.paddle.rotation.x = -Math.sin(b.swing * Math.PI) * .9;
+        b.v = Math.max(0, b.v - DRAG * dt);
+        if (!b.fin) { b.p += b.v * dt; collect(b); }
+        b.x += (-b.want * st.spacing - b.x) * Math.min(1, dt * (b.me ? 10 : 3));
+        if (!b.fin && b.p >= L) { b.fin = st.t; st.order = (st.order || []).concat([b]); }
+        b.g.position.set(b.x, Math.sin(now / 300 + b.i) * .08, b.p);
+        b.g.rotation.z = Math.sin(now / 400 + b.i) * .035;
+        if (b.bubT > 0) { b.bubT -= dt; if (b.bubT <= 0 && b.bub) { b.g.remove(b.bub); b.bub = null; } }
+      });
+      // বট-এর মুখে কথা: মাঝেমধ্যে, বাতাসের মতো
+      st.cheer -= dt; if (st.cheer <= 0) { st.cheer = 4 + Math.random() * 4; var bot = st.boats[1 + Math.floor(Math.random() * (st.boats.length - 1 || 1))]; if (bot && !bot.me && !bot.fin && Math.random() < .5) bubble(bot, BOT_LINES[Math.floor(Math.random() * BOT_LINES.length)]); }
+      if (st.me.fin || st.boats.every(function(b) { return b.fin; })) finish();
+    }
+    // কণা (স্প্ল্যাশ)
+    for (var i = st.parts.length - 1; i >= 0; i--) {
+      var p = st.parts[i]; p.life -= dt; p.vy -= 9 * dt; p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt; p.m.material.opacity = Math.max(0, p.life / .6);
+      if (p.life <= 0) { scn.remove(p.m); st.parts.splice(i, 1); }
+    }
+    var m = st.me; cam.position.set(0, 7, m.p - 14); cam.lookAt(0, 1, m.p + 10);
+    if (st.noteT > 0) st.noteT -= dt;
+    var pos = rank().indexOf(m) + 1;
+    hud.innerHTML = st.countdown > 0 ? '<div style="font-size:48px;text-align:center;margin-top:30vh">' + Math.ceil(st.countdown) + '</div>' :
+      '<div>🏁 ' + pos + ' নম্বর · বাকি ' + Math.max(0, Math.round(L - m.p)) + ' মি.</div>' + laneBar(m) + (st.noteT > 0 && st.note ? '<div style="margin-top:6px;font-size:18px">' + st.note + '</div>' : '');
+    ren.render(scn, cam);
+  }
+
+  function finish() {
+    if (st.done) return; st.done = true; btn.style.display = 'none'; chat.style.display = 'none';
+    var r = rank(), me = r.indexOf(st.me) + 1, prize = [60, 30, 15], coins = prize[me - 1] || 5;
+    [523, 659, 784].forEach(function(f, k) { setTimeout(function() { tone(f, .18, 'triangle', .06); }, k * 180); });
+    try { save.coins = (save.coins || 0) + coins; persistSave(); refreshHomeUI(); } catch (e) {}
+    var rows = r.map(function(b, k) { return '<div class="row-card"><span><b>' + (k + 1) + '. ' + b.name + '</b></span></div>'; }).join('');
+    var m = Ui.sheet('modal-boat-res', '🏆 বাইচের ফল', '<p class="sheet-note">তুমি ' + me + ' নম্বরে · +' + coins + ' 🪙</p><div class="list-stack">' + rows + '</div><button class="btn-action" id="bt-again" style="width:100%;margin-top:8px">আবার বাইচ</button><button class="btn-action ghost" id="bt-close" style="width:100%;margin-top:6px">বন্ধ করো</button>');
+    m.querySelector('#bt-again').onclick = function() { m.classList.add('hidden'); start(); };
+    m.querySelector('#bt-close').onclick = function() { m.classList.add('hidden'); exit(); };
+  }
+  function exit() { cancelAnimationFrame(raf); st = null; touching = false; if (tiltOn) toggleTilt(); [cv, hud, btn, chat, sbtn].forEach(function(e) { if (e) e.style.display = 'none'; }); }
+
+  return { lobby: lobby, start: start, exit: exit, _dbg: function() { return { st: st, cam: cam, toggleTilt: toggleTilt, sbtn: sbtn, THREE: THREE }; } };
+})();
+
+/* নোটিশ বন্ধের সুইচ: 🔔/🔕 — বন্ধ থাকলে ছোট নোটিশ আর আসবে না */
+(function() {
+  function mk() {
+    if (document.getElementById('quiet-btn')) return;
+    var b = document.createElement('button'); b.id = 'quiet-btn'; b.type = 'button';
+    function paint() { b.textContent = ((typeof save !== "undefined" ? save : null) && save.quietNotice) ? '🔕' : '🔔'; b.setAttribute('aria-label', ((typeof save !== "undefined" ? save : null) && save.quietNotice) ? 'নোটিশ চালু করো' : 'নোটিশ বন্ধ করো'); }
+    b.onclick = function(e) { e.stopPropagation(); if (!(typeof save !== "undefined" ? save : null)) return; save.quietNotice = !save.quietNotice; try { persistSave(); } catch (x) {} paint(); };
+    paint(); document.body.appendChild(b);
+    setInterval(paint, 1500);
+  }
+  if (document.body) mk(); else document.addEventListener('DOMContentLoaded', mk);
+})();
+
     function startRaf() {
       if (rafStarted) return;
       rafStarted = true;
@@ -10290,6 +10596,6 @@ var DelAcc = (function() {
   })();
   </script>
 <script>if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function() {});</script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a7095a1a5d20770a',t:'MTc5ODM4NTI3Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a7095a1a5d20770a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
