@@ -10710,15 +10710,21 @@ var BoatRace = (function() {
 var Ludo = (function() {
   var TRACK0 = [[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0]];
   var TRACK = TRACK0.slice().reverse(); // ঘড়ির কাঁটার দিকে চলবে
-  var SAFE = [1, 9, 40, 48, 27, 35, 14, 22]; // প্রতিটা শুরুর ঘর আর তার ৮ ঘর পরের ঘর
-  function startOf(seat) { return ((1 - 13 * seat) % 52 + 52) % 52; }
+  // শুরুর ঘর: নিজের ঘরের পাশে (ডান দিকে) দ্বিতীয় ঘর। ঘোরানো বোর্ডে প্রতিটা রঙের জন্য আলাদা।
+  function startOf(seat) {
+    var c = rot(1, 6, seat);
+    for (var i = 0; i < 52; i++) if (TRACK[i][0] === c[0] && TRACK[i][1] === c[1]) return i;
+    return 0;
+  }
+  // তারা-ঘর: প্রতিটা শুরুর ঘর আর তার ৮ ঘর পরের ঘর
+  var SAFE = [0, 1, 2, 3].reduce(function(a, sd) { var i = startOf(sd); a.push(i, (i + 8) % 52); return a; }, []); // শুরুর ঘর আর তার ৮ ঘর পরের ঘর (তারা)
   var COL = ['#e11d48', '#16a34a', '#eab308', '#2563eb'];
   var LIGHT = ['#ffe4e6', '#dcfce7', '#fef9c3', '#dbeafe'];
   var AV = ['🧑', '🧔', '👩', '👴'];
   var BOTN = ['রাফি', 'নূর', 'সাবা', 'জামাল'];
   var BASE = [[0, 0], [0, 9], [9, 9], [9, 0]];
-  var HOME0 = [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]];
-  var FINISH = 59;
+  var HOME0 = [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]]; // নিজের রঙের লেন: আর্মের মাঝ দিয়ে কেন্দ্রে
+  var FINISH = 58;
   var DICE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
   var S = 780, V = 0, G = null, ROOM = '', ONLINE = false, UID = '', HOST = false, bt = 0, poll = 0, roomPoll = 0;
   var cv = null, ctx = null, root = null, ended = false;
@@ -10734,8 +10740,8 @@ var Ludo = (function() {
   function sideOf(seat) { var a = ((armOf(seat) + rotOf(mySeat())) % 360 + 360) % 360; return a / 90; } // 0 উপর, 1 ডান, 2 নিচ, 3 বাঁ
   function cellOf(seat, t) {
     if (t <= 0) return null;
-    if (t <= 52) { var i = (startOf(seat) + t - 1) % 52; return { c: TRACK[i][0], r: TRACK[i][1], gi: i }; }
-    if (t <= 58) { var h = rot(HOME0[t - 53][0], HOME0[t - 53][1], seat); return { c: h[0], r: h[1], gi: -1 }; }
+    if (t <= 51) { var i = (startOf(seat) + t - 1) % 52; return { c: TRACK[i][0], r: TRACK[i][1], gi: i }; }
+    if (t <= 57) { var h = rot(HOME0[t - 52][0], HOME0[t - 52][1], seat); return { c: h[0], r: h[1], gi: -1 }; }
     return null;
   }
   function movable(ts, d) {
@@ -10764,7 +10770,6 @@ var Ludo = (function() {
     G.seats.forEach(function(seat) { var b = BASE[seat]; ctx.fillStyle = COL[seat]; roundRect(b[0] * s + 3, b[1] * s + 3, 6 * s - 6, 6 * s - 6, 16); ctx.fill(); ctx.fillStyle = '#fff'; roundRect((b[0] + .9) * s, (b[1] + .9) * s, 4.2 * s, 4.2 * s, 12); ctx.fill(); });
     TRACK.forEach(function(q, i) {
       var f = '#ffffff';
-      G.seats.forEach(function(seat) { if (i === startOf(seat)) f = LIGHT[seat]; });
       ctx.fillStyle = f; ctx.fillRect(q[0] * s, q[1] * s, s, s);
       ctx.strokeStyle = '#e7d9c0'; ctx.lineWidth = 1.2; ctx.strokeRect(q[0] * s, q[1] * s, s, s);
       if (SAFE.indexOf(i) >= 0) { star(q[0] * s + s / 2, q[1] * s + s / 2, s * .3); }
@@ -11144,8 +11149,16 @@ var Ludo = (function() {
       var sp2 = $id('noor-splash'), room = (/[?&]room=([a-z0-9]{4,12})/i.exec(location.search) || [])[1], done = false;
       function greet() { // শুরুর পর্দা শেষ হলে নাম জিজ্ঞেস করা
         if (done) return; done = true; if (sp2) sp2.remove();
-        if (!save.player.name || !save.player.gender) Ui.askName(true, room ? function() { Net.open(room.toLowerCase()); } : null);
-        else if (room) Net.open(room.toLowerCase());
+        var go = function() {
+          if (!save.player.name || !save.player.gender) Ui.askName(true, room ? function() { Net.open(room.toLowerCase()); } : null);
+          else if (room) Net.open(room.toLowerCase());
+        };
+        // সেভ করা অ্যাকাউন্ট থাকলে আগে সেটা লোড হওয়ার জন্য অপেক্ষা: নাম/লিঙ্গ আবার জিজ্ঞেস করবে না
+        var hasAcc = !!localStorage.getItem('noor_last'); try { hasAcc = hasAcc || !!(JSON.parse(localStorage.getItem('noor_auth') || 'null') || {}).r; } catch (e) {}
+        if ((save.player.name && save.player.gender) || !hasAcc) return go();
+        var t0 = Date.now(), iv = setInterval(function() {
+          if ((save.player.name && save.player.gender) || Date.now() - t0 > 8000) { clearInterval(iv); go(); }
+        }, 250);
       }
       if (sp2) sp2.addEventListener('pointerdown', function() { sp2.style.transition = 'opacity .25s'; sp2.style.opacity = 0; setTimeout(greet, 260); });
       setTimeout(greet, Math.max(200, 4650 - performance.now())); Cloud.begin(); if (Keep.back) setTimeout(function() { showToast('💾 তোমার আগের খেলা ফিরিয়ে আনা হয়েছে'); }, 5200);
@@ -11172,6 +11185,6 @@ var Ludo = (function() {
   })();
   </script>
 <script>if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function() {});</script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a70d63b90a9c7715',t:'MTc5ODQyNzYxMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a70d63b90a9c7715',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
