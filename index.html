@@ -10560,7 +10560,9 @@ var BoatRace = (function() {
     m.querySelector('#bl-no').onclick = function() { m.classList.add('hidden'); };
   }
   function finish() {
-    if (st.done) return; st.done = true; cancelAnimationFrame(raf); btn.style.display = 'none'; chat.style.display = 'none'; leaveB.style.display = 'none';
+    if (st.done) return; st.done = true; cancelAnimationFrame(raf); btn.style.display = 'none';
+    // ফলাফল দেখানোর আগে 3D দৃশ্য বন্ধ: নইলে ক্যানভাস ফলাফলের উপর ঢেকে ফেলে
+    cv.style.display = 'none'; hud.style.display = 'none'; sbtn.style.display = 'none'; chat.style.display = 'none'; chat.style.display = 'none'; leaveB.style.display = 'none';
     var r = rank(), me = r.indexOf(st.me) + 1, won = me === 1, coins = won ? 100 : 0;
     [523, 659, 784].forEach(function(f, k) { setTimeout(function() { tone(f, .18, 'triangle', .06); }, k * 180); });
     if (coins) { try { save.coins = (save.coins || 0) + coins; persistSave(); refreshHomeUI(); } catch (e) {} }
@@ -10570,7 +10572,9 @@ var BoatRace = (function() {
     var gift = won ? '<div class="row-card" style="justify-content:center;font-weight:800">🎁 জয়ের উপহার: +100 🪙</div>' : '';
     var m = Ui.sheet('modal-boat-res', won ? '🏆 জয়ী' : '🏁 বাইচ শেষ', head + gift + '<div class="list-stack" style="margin-top:8px">' + rows + '</div>' +
       '<button type="button" class="btn-action" id="bt-again" style="width:100%;margin-top:10px">🔁 আবার খেলো</button>' +
+      '<button type="button" class="btn-action ghost" id="bt-lobby" style="width:100%;margin-top:8px">🚣 নতুন করে সাজাও</button>' +
       '<button type="button" class="btn-action ghost" id="bt-back2" style="width:100%;margin-top:8px">← ফিরে যাও (বন্ধুর খেলায়)</button>');
+    m.querySelector('#bt-lobby').onclick = function() { m.classList.add('hidden'); exit(); lobby(); };
     m.querySelector('#bt-again').onclick = function() { m.classList.add('hidden'); start(); };
     m.querySelector('#bt-back2').onclick = function() { m.classList.add('hidden'); exit(); openFriends(); };
   }
@@ -11028,6 +11032,6 @@ var Ludo = (function() {
   })();
   </script>
 <script>if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function() {});</script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a70a5e2f89d04fac',t:'MTc5ODM5NTkyNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a70a5e2f89d04fac',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
