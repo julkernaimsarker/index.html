@@ -1130,7 +1130,75 @@
     .ow-bar { display: grid; grid-template-columns: repeat(7, 1fr); align-items: end; gap: 6px; height: 118px; } .ow-bar div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; } .ow-bar i { width: 100%; border-radius: 7px 7px 3px 3px; background: var(--sun); } .ow-bar em { font-size: 13px; font-style: normal; font-weight: 700; } .ow-bar small { font-size: 12px; color: #cfe0d6; }
     .ow-r { width: 100%; text-align: left; color: var(--cream); font-size: 15px; } .ow-r:active { background: var(--cloth-3); } .ow-w { width: 100%; margin: 8px 0 14px; } #modal-own .xlab { margin-top: 10px; }
     .nm-ok + .nm-ok { margin-top: 10px; }
-  </style>
+  
+    /* ===== 3D দ্বন্দ্ব (বন্ধুর সাথে) ===== */
+    #duel3d{position:fixed;inset:0;z-index:55;pointer-events:none;touch-action:none;font-family:var(--disp,'Baloo Da 2','Hind Siliguri',system-ui,sans-serif);color:#17352b}
+    #duel3d button{pointer-events:auto;font-family:inherit;cursor:pointer;border:0}
+    #duel-touch{position:absolute;inset:0;z-index:3;pointer-events:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+    #duel3d.playing #duel-touch{pointer-events:auto}
+    #duel-menu{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:linear-gradient(180deg,rgba(56,189,248,.96),rgba(186,230,253,.97) 42%,rgba(254,249,195,.98) 72%,rgba(187,247,208,.98));pointer-events:auto;padding:calc(18px + var(--safe-top,0px)) 16px calc(26px + var(--safe-bottom,0px));display:flex;flex-direction:column;align-items:center;text-align:center}
+    #duel-menu .duel-logo{font-size:13px;font-weight:700;letter-spacing:2px;background:rgba(12,42,35,.88);color:#fde68a;padding:6px 16px;border-radius:999px}
+    #duel-menu h1{font-size:clamp(28px,7vw,46px);line-height:1.15;margin:12px 0 4px;text-shadow:0 3px 0 rgba(255,255,255,.6);color:#14532d}
+    #duel-menu .duel-sub{font-size:15px;font-weight:600;color:#14532d;max-width:580px;line-height:1.5}
+    #duel-roominfo{margin-top:12px;background:#fff7e6;border:2px solid #d6c9a8;border-radius:16px;padding:9px 14px;font-size:14px;font-weight:600;max-width:560px}
+    .duel-lvls{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:center;align-items:center}
+    .duel-lvls small{font-weight:800;color:#14532d;font-size:14px}
+    .duel-lvl{background:#fff;color:#17352b;font-weight:800;border-radius:999px;padding:10px 18px;box-shadow:0 3px 0 #d6c9a8;font-size:15px}
+    .duel-lvl.on{background:#16a34a;color:#fff;box-shadow:0 3px 0 #166534}
+    .duel-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,280px));gap:14px;margin-top:18px;width:min(100%,940px);justify-content:center}
+    .duel-card{text-align:left;border-radius:24px;padding:16px;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.18),0 18px 30px rgba(8,28,22,.25);transition:transform .12s}
+    .duel-card:active{transform:translateY(4px) scale(.98)}
+    .duel-card .ico{font-size:48px;line-height:1}
+    .duel-card h2{font-size:21px;margin:8px 0 4px}
+    .duel-card p{font-size:13.5px;font-weight:600;line-height:1.45;min-height:58px}
+    .duel-card .tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+    .duel-card .tags span{background:rgba(255,255,255,.25);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+    .duel-card .play{margin-top:6px;background:#fff;color:#17352b;font-weight:800;font-size:15px;padding:9px 20px;border-radius:999px;display:inline-block;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+    .duel-card.c1{background:linear-gradient(145deg,#b45309,#f59e0b 55%,#fbbf24)}
+    .duel-card.c2{background:linear-gradient(145deg,#9a3412,#ea580c 55%,#fb923c)}
+    .duel-card.c3{background:linear-gradient(145deg,#0369a1,#0ea5e9 55%,#38bdf8)}
+    .duel-card.c4{background:linear-gradient(145deg,#a21caf,#d946ef 55%,#f472b6)}
+    #duel-menuclose{position:absolute;top:calc(12px + var(--safe-top,0px));right:12px;background:#fff7e6;color:#17352b;border-radius:14px;padding:9px 14px;font-weight:800;font-size:14px;box-shadow:0 3px 0 #d6c9a8}
+    #duel-menu .duel-note{margin-top:16px;font-size:13px;font-weight:600;color:#365314;max-width:560px;line-height:1.5}
+    #duel-hud{position:absolute;top:calc(8px + var(--safe-top,0px));left:8px;right:8px;display:flex;align-items:flex-start;gap:8px;pointer-events:none;z-index:5}
+    #duel-hud>*{pointer-events:auto}
+    .duel-hbtn{background:#fff7e6;color:#17352b;border-radius:15px;box-shadow:0 3px 0 #d6c9a8,0 6px 14px rgba(8,28,22,.3);font-weight:800;font-size:15px;padding:9px 13px;min-height:44px}
+    .duel-hbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #d6c9a8}
+    #duel-hud-spacer{flex:1}
+    #duel-scoreboard{flex:1;max-width:430px;margin:0 auto;background:rgba(12,42,35,.88);color:#fff;border-radius:18px;padding:7px 14px 8px;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+    #duel-title{font-size:12px;font-weight:700;color:#fde68a;line-height:1.1}
+    #duel-line{font-size:clamp(15px,4.4vw,20px);font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+    #duel-sub{font-size:12px;font-weight:600;color:#bae6fd;line-height:1.15}
+    #duel-cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;color:#fff;font-size:34px;font-weight:300;text-shadow:0 0 6px rgba(0,0,0,.8);line-height:1}
+    #duel-pop{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;font-size:clamp(26px,6.5vw,44px);font-weight:800;text-shadow:0 3px 0 rgba(8,28,22,.5),0 0 18px rgba(0,0,0,.25);opacity:0;white-space:nowrap}
+    #duel-pop.go{animation:duelPopFade 1.15s ease forwards}
+    @keyframes duelPopFade{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}30%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-64%) scale(1)}}
+    #duel-meterwrap{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(134px + var(--safe-bottom,0px));z-index:5;width:min(340px,74vw);pointer-events:none}
+    #duel-meterlbl{text-align:center;color:#fff;font-weight:800;font-size:14px;text-shadow:0 2px 4px rgba(0,0,0,.6);margin-bottom:4px}
+    #duel-meter{height:18px;background:rgba(8,28,22,.65);border:2px solid rgba(255,255,255,.75);border-radius:10px;overflow:hidden}
+    #duel-meterfill{height:100%;width:0%;background:#4ade80;transition:width .05s linear}
+    #duel-controls{position:absolute;left:0;right:0;bottom:calc(14px + var(--safe-bottom,0px));display:flex;justify-content:center;align-items:flex-end;gap:12px;z-index:5;padding:0 12px;pointer-events:none}
+    #duel-controls>*{pointer-events:auto}
+    .duel-bigbtn{background:#fbbf24;color:#3a2503;font-size:18px;font-weight:800;border-radius:999px;padding:15px 30px;box-shadow:0 6px 0 #b45309,0 12px 22px rgba(0,0,0,.35);min-height:58px;touch-action:none;user-select:none}
+    .duel-bigbtn:active,.duel-bigbtn.down{transform:translateY(5px);box-shadow:0 1px 0 #b45309}
+    .duel-bigbtn.blue{background:#38bdf8;color:#082f49;box-shadow:0 6px 0 #0369a1,0 12px 22px rgba(0,0,0,.35)}
+    .duel-bigbtn.green{background:#4ade80;color:#052e16;box-shadow:0 6px 0 #15803d,0 12px 22px rgba(0,0,0,.35)}
+    .duel-bigbtn.red{background:#f87171;color:#450a0a;box-shadow:0 6px 0 #b91c1c,0 12px 22px rgba(0,0,0,.35)}
+    .duel-bigbtn.pulse{animation:duelPulse .45s ease infinite alternate}
+    @keyframes duelPulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+    .duel-sidebtn{background:rgba(255,247,230,.95);color:#17352b;font-size:15px;font-weight:800;border-radius:999px;padding:13px 20px;box-shadow:0 5px 0 #d6c9a8;min-height:52px;touch-action:none;user-select:none}
+    .duel-sidebtn:active{transform:translateY(4px);box-shadow:0 1px 0 #d6c9a8}.duel-sidebtn.on{background:#4ade80}
+    #duel-hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(88px + var(--safe-bottom,0px));z-index:4;background:rgba(12,42,35,.85);color:#fef3c7;font-weight:700;font-size:13.5px;padding:8px 16px;border-radius:999px;white-space:nowrap;pointer-events:none;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+    #duel-banner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:9;background:rgba(8,28,22,.45);pointer-events:auto}
+    #duel-banner .duel-box{background:#fff7e6;border-radius:28px;padding:26px 28px;text-align:center;max-width:min(92vw,430px);box-shadow:0 10px 0 #d6c9a8,0 24px 40px rgba(0,0,0,.4)}
+    #duel-banner .duel-bemo{font-size:60px;line-height:1}
+    #duel-banner h2{font-size:28px;margin:8px 0 4px;color:#14532d}
+    #duel-banner p{font-size:16px;font-weight:600;line-height:1.5;color:#17352b}
+    #duel-banner .duel-brow{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+    #duel-paused{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(8,28,22,.5);pointer-events:auto}
+    #duel-paused .duel-box{background:#fff7e6;border-radius:24px;padding:24px 34px;text-align:center;box-shadow:0 8px 0 #d6c9a8}
+    #duel-paused h2{font-size:24px;margin-bottom:14px;color:#14532d}
+</style>
 <link rel="manifest" href="manifest.json?v=2">
 <link rel="apple-touch-icon" href="icon-192-v2.png">
 <meta name="theme-color" content="#103a31">
@@ -1714,6 +1782,44 @@
       }
     });
   </script>
+
+<div id="duel3d" class="hidden">
+  <div id="duel-menu" class="hidden">
+    <button id="duel-menuclose" type="button">✕ বন্ধ করো</button>
+    <div class="duel-logo">🏆 3D দ্বন্দ্ব খেলা</div>
+    <h1>বন্ধুর সাথে 3D লড়াই!</h1>
+    <p class="duel-sub">তীরন্দাজ, ঘোড়দৌড়, মাছ ধরা আর বেলুন — চারটাই আসল 3D। বন্ধু রুমে থাকলে দুজনের খেলা একসাথে শুরু হবে, সাথে কথা (ভয়েস) আর লেখা (চ্যাট)। জিতলেই +১০০ 🪙 কয়েন!</p>
+    <div id="duel-roominfo">ঘর সাজানো হচ্ছে…</div>
+    <div id="duel-roomctl" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;width:min(100%,560px)"></div>
+    <div class="duel-lvls"><small>🏹 তীর ও 🎈 বেলুনের লেভেল:</small>
+      <button type="button" class="duel-lvl" data-lvl="1">😊 সহজ</button>
+      <button type="button" class="duel-lvl on" data-lvl="2">🙂 মাঝারি</button>
+      <button type="button" class="duel-lvl" data-lvl="3">😤 কঠিন</button>
+    </div>
+    <div class="duel-cards">
+      <button type="button" class="duel-card c1" data-dg="archery"><div class="ico">🏹</div><h2>তীরন্দাজ দ্বন্দ্ব</h2><p>ধনুক টেনে চলন্ত টার্গেটে তীর মারো! লেভেল বাড়লে টার্গেট দূরে, ছোট আর দ্রুত, বাতাসও বেশি।</p><div class="tags"><span>🎯 Easy→Hard</span><span>↔️ পালা করে শট</span><span>🏆 +১০০🪙</span></div><span class="play">▶ খেলো</span></button>
+      <button type="button" class="duel-card c2" data-dg="horse"><div class="ico">🐎</div><h2>ঘোড়দৌড় 3D</h2><p>তালে তালে দৌড়াও বোতাম চাপো, বেড়া এলে লাফ দাও — ৬০০ মিটার রেসে বন্ধুর ঘোড়ার সাথে পাল্লা!</p><div class="tags"><span>⚡ PERFECT ট্যাপ</span><span>🏁 ৬০০ মি</span><span>🏆 +১০০🪙</span></div><span class="play">▶ খেলো</span></button>
+      <button type="button" class="duel-card c3" data-dg="fish"><div class="ico">🎣</div><h2>মাছ ধরা 3D</h2><p>সোনালি রিংয়ে ছিপ ফেলো, বোবর ডুবলেই টান ধরো! ১ মিনিটে কার ঝোলা ভারী — তোমার না বন্ধুর?</p><div class="tags"><span>🐟 সোনালি কার্প</span><span>⏱️ ১ মিনিট</span><span>🏆 +১০০🪙</span></div><span class="play">▶ খেলো</span></button>
+      <button type="button" class="duel-card c4" data-dg="balloon"><div class="ico">🎈</div><h2>বেলুন ফাটানো</h2><p>আঙুল যেখানে নেবে ওখানেই নিশানা, ট্যাপ করলেই গুলি! সোনালি বেলুন ফাটালে কাছের বেলুনগুলোও ফাটবে।</p><div class="tags"><span>🎯 Easy→Hard</span><span>💥 কম্বো x৫</span><span>🏆 +১০০🪙</span></div><span class="play">▶ খেলো</span></button>
+    </div>
+    <p class="duel-note">👥 বন্ধুর সাথে খেলতে প্রথমে 👥 বন্ধু বোতামে একই রুম কোডে ঢোকো (🎙️ ভয়েস চালু রেখো)। তারপর এখান থেকে যেকোনো খেলা চাপলেই দুজনের ম্যাচ শুরু হবে। রুম না থাকলে AI এর সাথে খেলবে।</p>
+  </div>
+  <div id="duel-hud" class="hidden">
+    <button class="duel-hbtn" id="duel-back" type="button">‹ মেনু</button>
+    <div id="duel-scoreboard"><div id="duel-title"></div><div id="duel-line"></div><div id="duel-sub"></div></div>
+    <button class="duel-hbtn" id="duel-mic" type="button" aria-label="ভয়েস">🎙️</button><button class="duel-hbtn" id="duel-chat" type="button" aria-label="চ্যাট">💬</button><button class="duel-hbtn" id="duel-sound" type="button" aria-label="শব্দ">🔊</button>
+    <button class="duel-hbtn" id="duel-pause" type="button" aria-label="থামাও">⏸</button>
+  </div>
+  <div id="duel-touch" aria-hidden="true"></div>
+  <div id="duel-cross" class="hidden">＋</div>
+  <div id="duel-pop"></div>
+  <div id="duel-meterwrap" class="hidden"><div id="duel-meterlbl"></div><div id="duel-meter"><div id="duel-meterfill"></div></div></div>
+  <div id="duel-hint" class="hidden"></div>
+  <div id="duel-controls"></div>
+  <div id="duel-paused" class="hidden"><div class="duel-box"><h2>⏸ থামানো হয়েছে</h2><button class="duel-bigbtn green" id="duel-resume" type="button">▶ আবার চালু করো</button></div></div>
+  <div id="duel-banner" class="hidden"><div class="duel-box"><div class="duel-bemo" id="duel-b-emo">🏆</div><h2 id="duel-b-title"></h2><p id="duel-b-text"></p><div class="duel-brow"><button class="duel-bigbtn green" id="duel-b-again" type="button">↻ আবার খেলো</button><button class="duel-bigbtn blue" id="duel-b-menu" type="button">🏠 মেনু</button></div></div></div>
+</div>
+
 
   <script>
   (function() {
@@ -5119,6 +5225,11 @@
 
       // Explore mode branch
       if (state.screen === 'explore') {
+        if (typeof Duel3D !== 'undefined' && Duel3D && Duel3D.active && Duel3D.scene && Duel3D.cam) {
+          Duel3D.frame(dt, t);
+          renderer.render(Duel3D.scene, Duel3D.cam);
+          return;
+        }
         updateExploreLoop(dt, t);
         renderer.render(scene, camera);
         return;
@@ -9038,7 +9149,7 @@ var Ui = (function() {
     clk = el('button', 'xclock', '', r1); clk.setAttribute('aria-label', 'দিন ও রাত বদলাও'); clk.onclick = dayNight;
     hint = el('div', 'xhint', '<span id="exp-compass"></span><b id="exp-lantern-cnt"></b>', top);
     ['exp-compass', 'exp-hint-tip'].forEach(function(i) { var o = h.querySelector('.' + i); if (o) o.remove(); });
-    var side = el('div', 'xside', '', h); [['map', 'মানচিত্র', openExploreMapModal], ['compass', 'ভ্রমণ', function() { Life.travel(); }], ['users', 'বন্ধু', function() { Net.open(); }], ['mic', 'কথা', function() { Net.mic(); }], ['chat', 'লেখো', function() { Net.chat(); }], ['star', 'মজা', function() { Life.fun(); }], ['gear', 'সেটিংস', function() { syncSettingsUI(); $id('modal-settings').classList.remove('hidden'); }]].forEach(function(b) { var e = el('button', 'xs xs-' + b[0], icon(b[0]) + '<span>' + b[1] + '</span>', side); e.onclick = b[2]; });
+    var side = el('div', 'xside', '', h); [['map', 'মানচিত্র', openExploreMapModal], ['compass', 'ভ্রমণ', function() { Life.travel(); }], ['users', 'বন্ধু', function() { Net.open(); }], ['mic', 'কথা', function() { Net.mic(); }], ['chat', 'লেখো', function() { Net.chat(); }], ['star', 'মজা', function() { Life.fun(); }], ['flag', 'দ্বন্দ্ব', function() { if (typeof Duel3D !== 'undefined') Duel3D.openMenu(); }], ['gear', 'সেটিংস', function() { syncSettingsUI(); $id('modal-settings').classList.remove('hidden'); }]].forEach(function(b) { var e = el('button', 'xs xs-' + b[0], icon(b[0]) + '<span>' + b[1] + '</span>', side); e.onclick = b[2]; });
     var rc = h.querySelector('.exp-right-ctrl'), row = el('div', 'xact', '', rc); var j = el('button', 'xjump', icon('jump', 24) + '<span>লাফ</span>', row); j.addEventListener('pointerdown', function(e) { e.preventDefault(); Walk.jump(); }); runB = el('button', 'xrun', icon('run', 32) + '<span>দৌড়</span>', row); runB.addEventListener('pointerdown', function(e) { e.preventDefault(); if (expState.inBoat) return showToast('নৌকায় দৌড়ানো যায় না'); Walk.setRun(!Walk.run); }); runB.addEventListener('click', function(e) { if (e.detail === 0 && !expState.inBoat) Walk.setRun(!Walk.run); }); j.addEventListener('click', function(e) { if (e.detail === 0) Walk.jump(); }); [runB, j].forEach(function(b) { b.addEventListener('contextmenu', function(e) { e.preventDefault(); }); });
     al = el('div', 'xalert', '', document.body); fl = el('div', 'xflash', '', document.body); $id('btn-exit-ride').addEventListener('click', function() { if (Rail.ride) Rail.leave(); else if (expState.rideActive) { expState.rideActive = false; $id('btn-exit-ride').classList.add('hidden'); heroGroup.visible = true; Walk.teleport(EXP_LANDMARKS.mela.x - 3, EXP_LANDMARKS.mela.z + 2); $id('explore-hud').classList.remove('hidden', 'riding'); showToast('🎡 নাগরদোলা থেকে নেমেছো'); } });
   }
@@ -9088,7 +9199,7 @@ var Net = (function() {
   function drop(k) { var p = N.peers[k]; if (!p) return; if (p.m.parent) p.m.parent.remove(p.m); disposeObj(p.m); delete N.peers[k]; unlink(k); }
   window.addEventListener('pagehide', function() { if (N.on) fetch(url('/' + N.id), { method: 'DELETE', keepalive: true }).catch(function() {}); });
   function code() { var a = 'abcdefghjkmnpqrstuvwxyz23456789', s = ''; for (var i = 0; i < 6; i++) s += a[Math.random() * a.length | 0]; return s; }
-  function payload() { var o = { n: save.player.name || 'বন্ধু', x: +expState.x.toFixed(1), z: +expState.z.toFixed(1), y: +expState.yaw.toFixed(2), t: Date.now() }; if (!plain) { o.q = Wear.me() + ':' + myDress().id; if (sent.length) o.c = sent.filter(function(m) { return o.t - m[0] < 25000; }); if (Cloud.on) { o.a = Cloud.uid; if (Cloud.acc) o.u = Cloud.name; } var ev = Act.out(); if (ev) o.e = ev; if (save.settings.noPush) o.k = 0; o.h = +Walk.y.toFixed(1); o.s = Rail.ride ? 2 : Walk.swim ? 1 : expState.inBoat ? 3 : Walk.fall ? 4 : 0; o.v = N.voice ? (N.muted || !mic ? 2 : 1) : 0; if (N.voice && Object.keys(out).length) o.g = out; } return o; }
+  function payload() { var o = { n: save.player.name || 'বন্ধু', x: +expState.x.toFixed(1), z: +expState.z.toFixed(1), y: +expState.yaw.toFixed(2), t: Date.now() }; if (!plain) { o.q = Wear.me() + ':' + myDress().id; if (sent.length) o.c = sent.filter(function(m) { return o.t - m[0] < 25000; }); if (Cloud.on) { o.a = Cloud.uid; if (Cloud.acc) o.u = Cloud.name; } var ev = Act.out(); if (ev) o.e = ev; if (save.settings.noPush) o.k = 0; o.h = +Walk.y.toFixed(1); o.s = Rail.ride ? 2 : Walk.swim ? 1 : expState.inBoat ? 3 : Walk.fall ? 4 : 0; o.v = N.voice ? (N.muted || !mic ? 2 : 1) : 0; if (N.voice && Object.keys(out).length) o.g = out; try { if (typeof Duel3D !== 'undefined') { var _du = Duel3D.outDuel(); if (_du) o.du = _du; } } catch (e) {} } return o; }
   function poll() {
     if (Cloud.key && !Cloud.on) { next = clock + 1; return; } busy = true; fetch(url('/' + N.id), { method: 'PUT', body: JSON.stringify(payload()) }).then(function(r) { if (!r.ok) { if (!plain && (r.status === 401 || r.status === 403)) { plain = true; if (N.voice) showToast('Firebase Rules ভয়েসের তথ্য আটকে দিচ্ছে, তাই শুধু একসাথে খেলা যাবে'); } throw 0; } return fetch(url()); }).then(function(r) { if (!r.ok) throw 0; return r.json(); }).then(function(all) {
       if (!N.on) return; fails = 0; all = all || {}; Object.keys(all).forEach(function(k) {
@@ -9096,7 +9207,7 @@ var Net = (function() {
         if (!p) { if (Math.abs(Date.now() - d.t) > 60000 || Object.keys(N.peers).length >= 8) return; p = N.peers[k] = { m: live(new THREE.Group()), name: String(d.n || 'বন্ধু').slice(0, 16), cn: d.t - 6000, en: d.t - 4000, id: k }; p.m.position.set(+d.x, +d.h || 0, +d.z); var s = p.sign = createSignSprite(p.name, 'rgba(12,74,110,.92)', '#7dd3fc'); s.scale.multiplyScalar(.52); p.sz = [s.scale.x, s.scale.y]; s.position.y = 2.75; p.m.add(s); p.sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: Sky.tex(), color: 0x4ade80, transparent: true, opacity: 0, depthWrite: false })); p.sp.scale.set(2.6, 2.6, 1); p.sp.position.y = 2.75; p.m.add(p.sp); root.add(p.m); showToast('👋 ' + p.name + ' গ্রামে এসেছে'); }
         dress(p, String(d.q || '')); if (Array.isArray(d.c)) d.c.slice(-4).forEach(function(c) { if (Array.isArray(c) && +c[0] > p.cn) { p.cn = +c[0]; heard(p, String(c[1] || '').slice(0, 120)); } });
         p.a = d.a; p.u = d.u; p.soft = d.k === 0;
-        if (p.t !== d.t) { p.t = d.t; p.seen = clock; p.x = +d.x; p.z = +d.z; p.y = +d.y || 0; p.h = +d.h || 0; p.s = d.s | 0; p.v = d.v | 0; } if (Array.isArray(d.e) && +d.e[0] > p.en) { p.en = +d.e[0]; Act.got(p, String(d.e[1]), String(d.e[2])); } if (N.voice && p.v) signal(k, d.g && d.g[N.id]); else if (links[k]) unlink(k);
+        if (p.t !== d.t) { p.t = d.t; p.seen = clock; p.x = +d.x; p.z = +d.z; p.y = +d.y || 0; p.h = +d.h || 0; p.s = d.s | 0; p.v = d.v | 0; } if (Array.isArray(d.e) && +d.e[0] > p.en) { p.en = +d.e[0]; Act.got(p, String(d.e[1]), String(d.e[2])); } try { if (d.du && typeof Duel3D !== 'undefined') Duel3D.inDuel(p, d.du); } catch (e) {} if (N.voice && p.v) signal(k, d.g && d.g[N.id]); else if (links[k]) unlink(k);
       }); Object.keys(N.peers).forEach(function(k) { if (!all[k] || clock - N.peers[k].seen > 12) { showToast('👋 ' + N.peers[k].name + ' চলে গেছে'); drop(k); } });
     }).catch(function() { fails++; if (fails === 3) showToast('⚠️ বন্ধুর সাথে সংযোগ হচ্ছে না। ইন্টারনেট দেখো'); next = clock + Math.min(6, fails); }).then(function() { busy = false; });
   }
@@ -9153,16 +9264,16 @@ var Net = (function() {
   }
   // দূরত্ব অনুযায়ী শব্দ: ৪ মিটারে পুরো, ২৬ মিটারের পরে চুপ
   function hear(k, p, dt) {
-    var l = links[k], d = Math.hypot(p.m.position.x - expState.x, p.m.position.z - expState.z), g = Math.pow(clamp(1 - (d - 4) / (HEAR - 4), 0, 1), 1.5); if (state.screen !== 'explore') g = 0; p.d = d; if (l && l.gain) { l.gain.gain.value += (g * 1.25 - l.gain.gain.value) * Math.min(1, dt * 6); if (l.pan) { var a = Math.atan2(p.m.position.x - camera.position.x, p.m.position.z - camera.position.z) - expState.camYaw - Math.PI; l.pan.pan.value = clamp(-Math.sin(a) * .7 * clamp(d / 6, 0, 1), -1, 1); } var v = l.lvl ? l.lvl() : 0; l.talk = v > .025 ? .5 : l.talk - dt; } p.sp.material.opacity = l && l.talk > 0 && g > .02 ? .75 : 0; if (l && l.ok && d < HEAR && !p.hi) { p.hi = 1; showToast('🎙️ ' + p.name + ' কাছে আছে, কথা বলো!'); } if (d > HEAR + 8) p.hi = 0;
+    var l = links[k], d = Math.hypot(p.m.position.x - expState.x, p.m.position.z - expState.z), g = Math.pow(clamp(1 - (d - 4) / (HEAR - 4), 0, 1), 1.5); if (state.screen !== 'explore') g = 0; try { if (typeof Duel3D !== 'undefined' && Duel3D.active) g = 1; else if (typeof Ludo !== 'undefined' && Ludo.isOpen && Ludo.isOpen()) g = 1; } catch (e) {} p.d = d; if (l && l.gain) { l.gain.gain.value += (g * 1.25 - l.gain.gain.value) * Math.min(1, dt * 6); if (l.pan) { var a = Math.atan2(p.m.position.x - camera.position.x, p.m.position.z - camera.position.z) - expState.camYaw - Math.PI; l.pan.pan.value = clamp(-Math.sin(a) * .7 * clamp(d / 6, 0, 1), -1, 1); } var v = l.lvl ? l.lvl() : 0; l.talk = v > .025 ? .5 : l.talk - dt; } p.sp.material.opacity = l && l.talk > 0 && g > .02 ? .75 : 0; if (l && l.ok && d < HEAR && !p.hi) { p.hi = 1; showToast('🎙️ ' + p.name + ' কাছে আছে, কথা বলো!'); } if (d > HEAR + 8) p.hi = 0;
   }
   function status() { if (!N.on) return ''; var k = Object.keys(N.peers); if (!k.length) return '👥 রুম ' + N.room.toUpperCase() + ' · বন্ধুর অপেক্ষায়'; var n = k.map(function(q) { return N.peers[q]; }).sort(function(a, b) { return a.d - b.d; })[0], l = links[k.filter(function(q) { return N.peers[q] === n; })[0]]; var me = meIn && !N.muted && meIn() > .025; btnTalk(me); return (l && l.talk > 0 && n.d < HEAR ? '🔊 ' + n.name + ' বলছে' : l && l.ok && n.d < HEAR ? '🎙️ ' + n.name + ' শুনছে' : '👥 ' + n.name + ' ' + toBn(Math.round(n.d || 0)) + ' মি. দূরে') + (k.length > 1 ? ' · মোট ' + toBn(k.length) + ' জন' : ''); }
   function btnTalk(on) { var b = document.querySelector('.xs-mic'); if (b) b.classList.toggle('talk', !!on); }
   function btn() { var b = document.querySelector('.xs-mic'), u = document.querySelector('.xs-users'); if (!b) return; var live = N.voice && mic && !N.muted; b.classList.toggle('live', !!live); b.classList.toggle('off', N.on && !live); b.innerHTML = icon(live || !N.on ? 'mic' : 'micoff') + '<span>' + (live ? 'চালু' : N.on ? 'বন্ধ' : 'কথা') + '</span>'; u.classList.toggle('live', N.on); if (!live) btnTalk(false); }
   function open(pre) {
-    var room = N.on ? N.room : pre || save.player.room || '', link = /^https?:/.test(location.protocol) ? location.href.split(/[?#]/)[0] + '?room=' : ''; var m = Ui.sheet('modal-friends', '👥 বন্ধুর সাথে খেলো', Cloud.tabs(0) + (N.on ? '<div class="room-big"><small>রুম কোড</small><b>' + N.room.toUpperCase() + '</b><button class="btn-action blue" id="fr-share">কোড পাঠাও</button></div><div class="list-stack" id="fr-list"></div><div class="dn-row"><button class="btn-action" id="fr-mic"></button><button class="btn-action blue" id="fr-chat">💬 লেখো</button><button class="btn-action red" id="fr-out">রুম ছাড়ো</button></div>' : '<label class="xlab">রুম কোড</label><div class="fr-row"><input id="fr-code" class="xin" maxlength="12" autocapitalize="off" autocomplete="off" placeholder="যেমন: noor24"><button class="btn-action ghost" id="fr-new">নতুন কোড</button></div><label class="fr-check"><input type="checkbox" id="fr-voice" checked><span><b>🎙️ কথা বলা চালু রাখো</b><small>গ্রামে বন্ধুর কাছাকাছি গেলে একে অপরের কথা শুনতে পাবে</small></span></label><p class="nm-err" role="alert"></p><button class="btn-action nm-ok" id="fr-join">গ্রামে ঢোকো</button><p class="sheet-note">দুজনেই একই কোড লিখলে একসাথে খেলতে পারবে। কোড শুধু চেনা মানুষকে দাও।</p>')), q = function(s) { return m.querySelector(s); };
+    var room = N.on ? N.room : pre || save.player.room || '', link = /^https?:/.test(location.protocol) ? location.href.split(/[?#]/)[0] + '?room=' : ''; var m = Ui.sheet('modal-friends', '👥 বন্ধুর সাথে খেলো', Cloud.tabs(0) + (N.on ? '<div class="room-big"><small>রুম কোড</small><b>' + N.room.toUpperCase() + '</b><button class="btn-action blue" id="fr-share">কোড পাঠাও</button></div><div class="list-stack" id="fr-list"></div><button class="btn-action blue" id="fr-duel" style="width:100%;margin-bottom:8px">🏹 বন্ধুর সাথে 3D দ্বন্দ্ব খেলো</button><div class="dn-row"><button class="btn-action" id="fr-mic"></button><button class="btn-action blue" id="fr-chat">💬 লেখো</button><button class="btn-action red" id="fr-out">রুম ছাড়ো</button></div>' : '<label class="xlab">রুম কোড</label><div class="fr-row"><input id="fr-code" class="xin" maxlength="12" autocapitalize="off" autocomplete="off" placeholder="যেমন: noor24"><button class="btn-action ghost" id="fr-new">নতুন কোড</button></div><label class="fr-check"><input type="checkbox" id="fr-voice" checked><span><b>🎙️ কথা বলা চালু রাখো</b><small>গ্রামে বন্ধুর কাছাকাছি গেলে একে অপরের কথা শুনতে পাবে</small></span></label><p class="nm-err" role="alert"></p><button class="btn-action nm-ok" id="fr-join">গ্রামে ঢোকো</button><p class="sheet-note">দুজনেই একই কোড লিখলে একসাথে খেলতে পারবে। কোড শুধু চেনা মানুষকে দাও।</p>')), q = function(s) { return m.querySelector(s); };
     Cloud.bindTabs(m); if (N.on) {
       var ks = Object.keys(N.peers); q('#fr-list').innerHTML = ks.length ? ks.map(function(k) { var p = N.peers[k], l = links[k]; return '<div class="row-card"><span><b>' + escHtml(p.name) + '</b><br><small>' + toBn(Math.round(p.d || 0)) + ' মিটার দূরে · ' + (l && l.ok ? '🎙️ ভয়েস যুক্ত' : p.v ? 'ভয়েস জোড়া লাগছে…' : 'ভয়েস বন্ধ') + '</small></span><span class="bts">' + (p.a && p.u && Cloud.acc && !Cloud.friends[p.a] ? '<button class="btn-action" data-ad="' + p.a + '">বন্ধু বানাও</button>' : '') + '<button class="btn-action blue" data-go="' + k + '">কাছে যাও</button></span></div>'; }).join('') : '<p class="sheet-note">এখনো কেউ আসেনি। বন্ধুকে কোডটা পাঠাও।</p>'; m.querySelectorAll('[data-go]').forEach(function(b) { b.onclick = function() { var p = N.peers[b.dataset.go]; if (p) Walk.teleport(p.x + 1.5, p.z + 1.5, null, p.h); m.classList.add('hidden'); }; }); m.querySelectorAll('[data-ad]').forEach(function(b) { b.onclick = function() { b.disabled = true; Cloud.ask(b.dataset.ad).then(function(r) { showToast(r === 'ok' ? '🎉 তোমরা এখন বন্ধু!' : '📨 অনুরোধ পাঠানো হয়েছে'); }, function(e) { showToast(Cloud.why(e)); }); }; });
-      q('#fr-mic').textContent = N.voice && mic && !N.muted ? '🔇 মাইক বন্ধ করো' : '🎙️ মাইক চালু করো'; q('#fr-mic').onclick = function() { toggleMic(); m.classList.add('hidden'); }; q('#fr-chat').onclick = function() { m.classList.add('hidden'); if (state.screen === 'explore') chat(); else startExploreMode(); }; q('#fr-out').onclick = function() { leave(); m.classList.add('hidden'); showToast('রুম থেকে বের হয়েছো'); };
+      q('#fr-mic').textContent = N.voice && mic && !N.muted ? '🔇 মাইক বন্ধ করো' : '🎙️ মাইক চালু করো'; q('#fr-mic').onclick = function() { toggleMic(); m.classList.add('hidden'); }; q('#fr-chat').onclick = function() { m.classList.add('hidden'); if (state.screen === 'explore') chat(); else startExploreMode(); }; q('#fr-out').onclick = function() { leave(); m.classList.add('hidden'); showToast('রুম থেকে বের হয়েছো'); }; var fdu = q('#fr-duel'); if (fdu) fdu.onclick = function() { m.classList.add('hidden'); if (typeof Duel3D !== 'undefined') Duel3D.openMenu(); };
       q('#fr-share').onclick = function() { var t = 'নূরের গ্রামে আমার সাথে খেলো! রুম কোড: ' + N.room.toUpperCase() + (link ? '\n' + link + N.room : ''); if (navigator.share) navigator.share({ text: t }).catch(function() {}); else { copyTextSafe(t); showToast('📋 কোড কপি হয়েছে'); } }; return;
     }
     q('#fr-code').value = room; q('#fr-new').onclick = function() { q('#fr-code').value = code(); }; q('#fr-join').onclick = function() { var r = q('#fr-code').value.toLowerCase().replace(/[^a-z0-9]/g, ''); if (r.length < 4) { q('.nm-err').textContent = 'কমপক্ষে ৪টি ইংরেজি অক্ষর বা সংখ্যা লেখো'; return; } m.classList.add('hidden'); join(r, q('#fr-voice').checked); if (state.screen !== 'explore') startExploreMode(); };
@@ -9890,14 +10001,46 @@ var Race = (function() {
   function err(m) { var e = q('.nm-err'); if (e) e.textContent = m; }
   function fail(e) { showToast('⚠️ ' + (Cloud.why ? Cloud.why(e) : 'সমস্যা হয়েছে')); }
   function players(r) { return r && r.p ? Object.keys(r.p).sort() : []; }
+  function duelRoomHtml() {
+    try {
+      if (typeof Net !== 'undefined' && Net.on) {
+        var pn = ''; try { var ks = Object.keys(Net.peers || {}); if (ks.length) pn = Net.peers[ks[0]].name || ''; } catch (e) {}
+        return '<div style="background:#123c31;color:#fff;border-radius:16px;padding:10px 14px;margin-bottom:12px;text-align:center"><b>👥 রুম চালু: ' + escHtml((Net.room || '').toUpperCase()) + '</b><br><small>' + (pn ? 'বন্ধু <b>' + escHtml(pn) + '</b> আছে — নিচের গেমগুলো এখন অনলাইনে হবে!' : 'বন্ধুর অপেক্ষায়… কোডটা পাঠাও') + '</small></div>';
+      }
+    } catch (e) {}
+    return '<div style="background:#123c31;color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:12px;text-align:center"><b>🏠 বন্ধুর সাথে অনলাইন খেলতে রুম বানাও</b><div style="display:flex;gap:8px;margin-top:8px"><input id="duel-room-in" class="xin" maxlength="12" autocapitalize="off" placeholder="বন্ধুর রুম কোড" style="flex:1;text-transform:uppercase"><button type="button" class="btn-action blue" id="duel-room-join">যোগ দাও</button></div><button type="button" class="btn-action" id="duel-room-new" style="width:100%;margin-top:8px">🏠 নতুন রুম বানাও (কোড বন্ধুকে দাও)</button></div>';
+  }
+  function duelRoomGo(code) {
+    if (!code) return;
+    var m = document.getElementById('modal-race'); if (m) m.classList.add('hidden');
+    try { Net.join(code, true); } catch (e) {}
+    if (state.screen !== 'explore') { try { startExploreMode(); } catch (e) {} }
+    if (typeof Duel3D !== 'undefined') Duel3D.openMenu();
+  }
   function draw() {
     var b = q('#race-b'); if (!b) return;
-    if (!code) { // বন্ধুর খেলা: শুধু নৌকা বাইচ আর লুডু
-      b.innerHTML = '<p class="sheet-note">বন্ধুদের সাথে বা রোবটের সাথে খেলো।</p>' +
-        '<button class="btn-action" id="boat-open" style="width:100%;margin-bottom:10px">🚣 নৌকা বাইচ (২–১০ জন)</button>' +
-        '<button class="btn-action blue" id="ludo-open" style="width:100%">🎲 লুডু (২–৪ জন)</button>';
+    if (!code) { // বন্ধুর খেলা: নৌকা বাইচ, লুডু আর 3D দ্বন্দ্ব (তীর/ঘোড়া/মাছ/বেলুন)
+      var dlvl = (typeof Duel3D !== 'undefined' && Duel3D.getLvl) ? Duel3D.getLvl() : 2;
+      var lvlName = dlvl === 1 ? 'সহজ 😊' : dlvl === 3 ? 'কঠিন 😤' : 'মাঝারি 🙂';
+      b.innerHTML = duelRoomHtml() + '<p class="sheet-note">বন্ধুদের সাথে বা রোবটের সাথে খেলো। 👥 বন্ধু রুমে থাকলে 3D দ্বন্দ্বগুলো বন্ধুর সাথে ম্যাচ হবে — সাথে 🎙️ ভয়েস আর 💬 চ্যাট!</p>' +
+        '<button class="btn-action" id="boat-open" style="width:100%;margin-bottom:8px">🚣 নৌকা বাইচ (২–১০ জন)</button>' +
+        '<button class="btn-action blue" id="ludo-open" style="width:100%;margin-bottom:8px">🎲 লুডু (২–৪ জন) · 🎙️ ভয়েসসহ!</button>' +
+        '<div style="display:flex;gap:6px;align-items:center;margin:4px 0 8px"><small style="font-weight:800">🏹🎈 লেভেল:</small>' + [1, 2, 3].map(function(n) { return '<button type="button" class="tab-btn' + (n === dlvl ? ' active' : '') + '" data-dlvl="' + n + '" style="flex:1">' + (n === 1 ? 'সহজ 😊' : n === 2 ? 'মাঝারি 🙂' : 'কঠিন 😤') + '</button>'; }).join('') + '</div>' +
+        '<button class="btn-action" id="duel-archery" style="width:100%;margin-bottom:8px">🏹 তীরন্দাজ দ্বন্দ্ব 3D · ' + lvlName + '</button>' +
+        '<button class="btn-action blue" id="duel-horse" style="width:100%;margin-bottom:8px">🐎 ঘোড়দৌড় 3D (৬০০ মিটার)</button>' +
+        '<button class="btn-action" id="duel-fish" style="width:100%;margin-bottom:8px">🎣 মাছ ধরা 3D (১ মিনিট)</button>' +
+        '<button class="btn-action blue" id="duel-balloon" style="width:100%;margin-bottom:8px">🎈 বেলুন ফাটানো 3D · ' + lvlName + '</button>' +
+        '<button class="btn-action ghost" id="duel-menu-open" style="width:100%">🏟️ সব 3D দ্বন্দ্ব মেনু (একা/২জনও খেলতে পারবে)</button>';
       q('#boat-open').onclick = function() { var m = document.getElementById('modal-race'); if (m) m.classList.add('hidden'); if (typeof BoatRace !== 'undefined') BoatRace.lobby(); };
       q('#ludo-open').onclick = function() { var m = document.getElementById('modal-race'); if (m) m.classList.add('hidden'); if (typeof Ludo !== 'undefined') Ludo.open(); };
+      var rnb = q('#duel-room-new'); if (rnb) rnb.onclick = function() { try { duelRoomGo(Net.code()); } catch (e) {} }; var rjb = q('#duel-room-join'); if (rjb) rjb.onclick = function() { var v = q('#duel-room-in'); var c = v ? String(v.value || '').toLowerCase().replace(/[^a-z0-9]/g, '') : ''; if (c.length < 4) { showToast('কমপক্ষে ৪টি অক্ষর/সংখ্যার রুম কোড লেখো'); return; } duelRoomGo(c); };
+      b.querySelectorAll('[data-dlvl]').forEach(function(x) { x.onclick = function() { if (typeof Duel3D !== 'undefined' && Duel3D.setLvl) Duel3D.setLvl(+x.dataset.dlvl); draw(); }; });
+      function duelGo(key) { var m = document.getElementById('modal-race'); if (m) m.classList.add('hidden'); if (typeof Duel3D !== 'undefined') Duel3D.startFromRoom(key); }
+      q('#duel-archery').onclick = function() { duelGo('archery'); };
+      q('#duel-horse').onclick = function() { duelGo('horse'); };
+      q('#duel-fish').onclick = function() { duelGo('fish'); };
+      q('#duel-balloon').onclick = function() { duelGo('balloon'); };
+      q('#duel-menu-open').onclick = function() { var m = document.getElementById('modal-race'); if (m) m.classList.add('hidden'); if (typeof Duel3D !== 'undefined') Duel3D.openMenu(); };
       return;
     }
     if (!code) {
@@ -10948,6 +11091,7 @@ var Ludo = (function() {
     }).catch(function() { toast('⚠️ যোগ দেওয়া গেলো না'); });
   }
   function leaveRoom() {
+    try { lvStop(); } catch (e) {}
     clearInterval(roomPoll); clearInterval(poll); clearTimeout(bt); bt = 0;
     if (ONLINE && ROOM) { /* খেলা চলাকালে ঘুঁটি থেকে যায়; রুম শুধু ছাড়া হয় */ }
     ROOM = ''; ONLINE = false; HOST = false; G = null; V = 0; ended = false;
@@ -10977,8 +11121,8 @@ var Ludo = (function() {
     ['menu', 'room', 'game'].forEach(function(k) { var el = $('#lu-' + k); if (el) el.style.display = k === v ? 'flex' : 'none'; });
     $('#lu-back').textContent = v === 'game' ? '← বের হও' : (v === 'room' ? '← বাতিল' : '← ফিরে যাও');
   }
-  function showGame() { if (!root) build(); root.style.display = 'flex'; show('game'); draw(); if (ONLINE) startPollGame(); }
-  function showRoom() { if (!root) build(); root.style.display = 'flex'; show('room'); $('#lu-room-code').textContent = ROOM; }
+  function showGame() { if (!root) build(); root.style.display = 'flex'; show('game'); draw(); if (ONLINE) { startPollGame(); setTimeout(function() { if (ONLINE && ROOM) lvStart(); }, 600); } }
+  function showRoom() { if (!root) build(); root.style.display = 'flex'; show('room'); $('#lu-room-code').textContent = ROOM; setTimeout(function() { if (ROOM) lvStart(); }, 600); }
   function renderRoom(r) {
     var keys = Object.keys(r.p || {}).sort(function(a, b) { return (r.p[a].t || 0) - (r.p[b].t || 0); });
     var list = keys.map(function(k, i) { return '<div class="lu-row"><span>' + AV[i % 4] + '</span><b>' + esc(r.p[k].n || 'বন্ধু') + (k === UID ? ' (তুমি)' : '') + '</b>' + (k === r.host ? '<small>হোস্ট</small>' : '') + '</div>'; }).join('');
@@ -10987,6 +11131,62 @@ var Ludo = (function() {
     var sb = $('#lu-start');
     if (sb) { sb.style.display = HOST ? 'block' : 'none'; sb.disabled = keys.length < 2; sb.textContent = keys.length < 2 ? 'অন্তত ২ জন লাগবে' : '🚀 শুরু করো (' + keys.length + ' জন)'; }
     $('#lu-room-wait').style.display = HOST ? 'none' : 'block';
+  }
+
+  /* লুডু ভয়েস (WebRTC — সিগন্যালিং লুডু রুমের Cloud এ) */
+  var LV = { on: false, muted: false, mic: null, pcs: {}, out: {}, pollT: null, born: {}, busy: false };
+  var LV_ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }];
+  function lvGathered(pc) { return new Promise(function(ok) { if (pc.iceGatheringState === 'complete') return ok(); var t = setTimeout(ok, 2200); pc.addEventListener('icegatheringstatechange', function() { if (pc.iceGatheringState === 'complete') { clearTimeout(t); ok(); } }); }); }
+  function lvPaint() { var b = $('#lu-mic'); if (!b) return; if (LV.on && LV.mic && !LV.muted) { b.textContent = '🔇 মাইক বন্ধ'; b.classList.add('live'); b.classList.remove('off'); } else if (LV.on) { b.textContent = '🎙️ মাইক চালু'; b.classList.add('off'); b.classList.remove('live'); } else { b.textContent = '🎙️ ভয়েস'; b.classList.remove('live'); b.classList.remove('off'); } }
+  function lvUnlink(k) { var l = LV.pcs[k]; delete LV.pcs[k]; delete LV.out[k]; delete LV.born[k]; if (!l) return; l.dead = true; try { l.pc.close(); } catch (e) {} if (l.el) { l.el.srcObject = null; l.el.remove(); } }
+  function lvLink(k, nonce) {
+    lvUnlink(k); var l = LV.pcs[k] = { k: nonce, dead: false }; LV.born[k] = Date.now() / 1000;
+    var pc = l.pc = new RTCPeerConnection({ iceServers: LV_ICE });
+    if (LV.mic) LV.mic.getTracks().forEach(function(t) { pc.addTrack(t, LV.mic); }); else pc.addTransceiver('audio', { direction: 'recvonly' });
+    pc.ontrack = function(e) { if (l.dead) return; var s = e.streams[0] || new MediaStream([e.track]); l.el = l.el || document.createElement('audio'); l.el.srcObject = s; l.el.playsInline = true; l.el.autoplay = true; document.body.appendChild(l.el); l.el.play().catch(function() {}); };
+    pc.onconnectionstatechange = function() { if (l.dead) return; if (pc.connectionState === 'failed') lvUnlink(k); };
+    return l;
+  }
+  function lvSignal(k, msg) {
+    if (!LV.on) return; var l = LV.pcs[k];
+    if (UID < k) {
+      if (!l || Date.now() / 1000 - (LV.born[k] || 0) > 20) { l = lvLink(k, Math.random().toString(36).slice(2, 8)); var pc = l.pc; pc.createOffer().then(function(o) { return pc.setLocalDescription(o); }).then(function() { return lvGathered(pc); }).then(function() { if (!l.dead) LV.out[k] = { k: l.k, o: pc.localDescription.sdp }; }).catch(function() { lvUnlink(k); }); }
+      else if (msg && msg.a && msg.k === l.k && !l.ans) { l.ans = true; l.pc.setRemoteDescription({ type: 'answer', sdp: msg.a }).catch(function() { lvUnlink(k); }); delete LV.out[k]; }
+    } else if (msg && msg.o && (!l || l.k !== msg.k)) {
+      l = lvLink(k, msg.k); var p2 = l.pc;
+      p2.setRemoteDescription({ type: 'offer', sdp: msg.o }).then(function() { return p2.createAnswer(); }).then(function(a) { return p2.setLocalDescription(a); }).then(function() { return lvGathered(p2); }).then(function() { if (!l.dead) LV.out[k] = { k: l.k, a: p2.localDescription.sdp }; }).catch(function() { lvUnlink(k); });
+    }
+  }
+  function lvPoll() {
+    if (!ROOM || LV.busy) return; LV.busy = true;
+    var body = { t: Date.now(), v: LV.on ? (LV.muted || !LV.mic ? 2 : 1) : 0 };
+    if (Object.keys(LV.out).length) body.g = LV.out;
+    Cloud.db('ludo/' + ROOM + '/vc/' + UID + '.json', 'PUT', body).catch(function() {}).then(function() { return Cloud.db('ludo/' + ROOM + '/vc.json'); }).then(function(all) {
+      LV.busy = false; if (!all) return;
+      Object.keys(all).forEach(function(k) { if (k === UID) return; var d = all[k]; if (!d || Date.now() - (d.t || 0) > 15000) { lvUnlink(k); return; } if (d.v) lvSignal(k, d.g && d.g[UID]); else if (LV.pcs[k]) lvUnlink(k); });
+    }).catch(function() { LV.busy = false; });
+  }
+  function lvStart() {
+    if (LV.on) { lvPoll(); return; }
+    try { if (typeof Net !== 'undefined' && Net.on && Net.voice) { toast('🎙️ গ্রাম রুমের ভয়েস চালু আছে — ওটাতেই কথা বলো'); return; } } catch (e) {}
+    if (!ROOM) { toast('🎙️ ভয়েসের জন্য বন্ধুর সাথে লুডু রুমে খেলো'); return; }
+    if (!window.RTCPeerConnection) { toast('এই ব্রাউজারে ভয়েস চলে না'); return; }
+    var md = navigator.mediaDevices;
+    var pr = (md && md.getUserMedia) ? md.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }) : Promise.reject(new Error('insecure'));
+    pr.then(function(s) { LV.mic = s; LV.muted = false; toast('🎙️ মাইক চালু! বন্ধুর সাথে কথা বলো'); }).catch(function(e) { LV.mic = null; toast('🎙️ মাইকের অনুমতি মেলেনি — বন্ধুর কথা শুনতে পাবে'); }).then(function() { LV.on = true; lvPaint(); clearInterval(LV.pollT); LV.pollT = setInterval(lvPoll, 700); lvPoll(); });
+  }
+  function lvStop() {
+    LV.on = false; clearInterval(LV.pollT); LV.pollT = null;
+    Object.keys(LV.pcs).forEach(lvUnlink); LV.out = {};
+    if (LV.mic) { LV.mic.getTracks().forEach(function(t) { t.stop(); }); LV.mic = null; }
+    if (ROOM && UID) { try { Cloud.db('ludo/' + ROOM + '/vc/' + UID + '.json', 'DELETE').catch(function() {}); } catch (e) {} }
+    lvPaint();
+  }
+  function lvToggle() {
+    if (!LV.on) return lvStart();
+    if (!LV.mic) { lvStop(); return lvStart(); }
+    LV.muted = !LV.muted; LV.mic.getAudioTracks().forEach(function(t) { t.enabled = !LV.muted; });
+    lvPaint(); toast(LV.muted ? '🔇 মাইক বন্ধ' : '🎙️ মাইক চালু'); lvPoll();
   }
 
   function build() {
@@ -11030,11 +11230,14 @@ var Ludo = (function() {
       '.lu-in{flex:1;min-width:0;border-radius:12px;border:0;padding:11px;font-size:17px;letter-spacing:3px;text-transform:uppercase;text-align:center}' +
       '.lu-code{font-size:32px;font-weight:800;letter-spacing:6px;text-align:center;color:#d6c98e}' +
       '.lu-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border-radius:12px;padding:8px 12px;font-size:15px}' +
-      '.lu-row span{font-size:22px}.lu-row small{margin-left:auto;opacity:.8}';
+      '.lu-row span{font-size:22px}.lu-row small{margin-left:auto;opacity:.8}' +
+      '#lu-mic{background:#2b3a4f;color:#e5e7eb;border:0;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700}' +
+      '#lu-mic.live{background:#16a34a;color:#fff}' +
+      '#lu-mic.off{opacity:.65}';
     var st = document.createElement('style'); st.id = 'ludo-css'; st.textContent = css; document.head.appendChild(st);
     root = document.createElement('div'); root.id = 'ludo-root';
     root.innerHTML =
-      '<div class="lu-top"><button id="lu-back" type="button">← ফিরে যাও</button><b>🎲 লুডু</b><span id="lu-code"></span></div>' +
+      '<div class="lu-top"><button id="lu-back" type="button">← ফিরে যাও</button><b>🎲 লুডু</b><button id="lu-mic" type="button">🎙️ ভয়েস</button><span id="lu-code"></span></div>' +
       '<div id="lu-menu" class="lu-box" style="display:none">' +
         '<h3>🤖 একা খেলো (রোবটের সাথে)</h3>' +
         '<div class="lu-grid">' + [2, 3, 4].map(function(k) { return '<button type="button" class="lu-opt" data-local="' + k + '">' + k + ' জন<small>তুমি + ' + (k - 1) + ' রোবট</small></button>'; }).join('') + '</div>' +
@@ -11094,6 +11297,7 @@ var Ludo = (function() {
     $('#lu-join').onclick = function() { joinRoom($('#lu-in').value); };
     $('#lu-start').onclick = function() { if (HOST) startGame(0); };
     $('#lu-roll').onclick = function() { if (G && isMine(G.turn) && !G.rolled && !G.over) roll(G.turn); };
+    var mb = $('#lu-mic'); if (mb) mb.onclick = function() { lvToggle(); }; lvPaint();
     $('#lu-a1').onclick = function() { ended = false; var m = root.querySelector('#lu-end'); if (m) m.remove(); if (ONLINE) { if (HOST) startGame(ROOMSEATS()); } else startLocal(G.who.length); };
     $('#lu-a2').onclick = function() { ended = false; leaveRoom(); showMenu(); };
     cv.addEventListener('click', function(ev) {
@@ -11109,7 +11313,7 @@ var Ludo = (function() {
     if (G && !G.over && (ONLINE ? ROOM : true)) { showGame(); return; }
     showMenu();
   }
-  return { open: open, close: function() { if (root) root.style.display = 'none'; } };
+  return { open: open, isOpen: function() { return !!(root && root.style.display === 'flex'); }, close: function() { try { lvStop(); } catch (e) {} if (root) root.style.display = 'none'; } };
 })();
 
 /* নোটিশ বন্ধের সুইচ: 🔔/🔕 — বন্ধ থাকলে ছোট নোটিশ আর আসবে না */
@@ -11182,9 +11386,1417 @@ var Ludo = (function() {
         }
       });
     });
+
+/* ===== 3D দ্বন্দ্ব (বন্ধুর সাথে): তীরন্দাজ / ঘোড়দৌড় / মাছ / বেলুন ===== */
+var Duel3D = (function() {
+  var D = { active: false, paused: false, scene: null, cam: null, game: null, key: '', time: 0, lvl: 2, opts: {}, evOut: [], peerData: null, peerName: '', pending: null, pendTimer: 0, sound: true, TS: 1, TS_T: 0, SHAKE: 0, coinDone: false, aim: { yaw: 0, pitch: .02, px: 0, py: 0, drag: false, id: -1, lx: 0, ly: 0, t0: 0, sx: 0, sy: 0 } };
+  var GRP = {}, clouds = [], parts = [], SPH = null, PGEO = null, bowVM = null, slingVM = null, VM = {}, sunMesh = null;
+  function DE(id) { return document.getElementById(id); }
+  function sclamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function slerp(a, b, t) { return a + (b - a) * t; }
+  function srnd(a, b) { return a + Math.random() * (b - a); }
+  function srandn() { var u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  function seeded(i, seed) { var x = Math.sin(i * 127.1 + seed * .000001) * 43758.5453; return x - Math.floor(x); }
+
+  /* শব্দ */
+  var dac = null, _nbuf = null, _crowd = null;
+  function ensureDAC() { try { if (!dac) dac = new (window.AudioContext || window.webkitAudioContext)(); if (dac.state === 'suspended') dac.resume(); } catch (e) {} return dac; }
+  function dtone(f, d, type, vol, slide, delay) {
+    if (!D.sound) return;
+    try { var a = ensureDAC(); if (!a) return; var t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, slide), t + d);
+      g.gain.setValueAtTime(vol || .08, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .05); } catch (e) {}
+  }
+  function noiseBuf() { var a = ensureDAC(); if (!a || _nbuf) return _nbuf; var len = a.sampleRate; _nbuf = a.createBuffer(1, len, a.sampleRate); var d = _nbuf.getChannelData(0); for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; return _nbuf; }
+  function noiseHit(dur, type, freq, q, vol, fEnd) {
+    if (!D.sound) return; var a = ensureDAC(); if (!a) return;
+    try { var src = a.createBufferSource(); src.buffer = noiseBuf(); var f = a.createBiquadFilter(); f.type = type || 'bandpass'; f.frequency.setValueAtTime(freq || 1000, a.currentTime); if (fEnd) f.frequency.exponentialRampToValueAtTime(fEnd, a.currentTime + dur); f.Q.value = q || 1;
+      var g = a.createGain(); g.gain.setValueAtTime(vol || .15, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + dur);
+      src.connect(f); f.connect(g); g.connect(a.destination); src.start(); src.stop(a.currentTime + dur + .03); } catch (e) {}
+  }
+  function sfxClick() { dtone(700, .05, 'square', .04, 500); }
+  function sfxBow() { noiseHit(.14, 'bandpass', 2200, 1.2, .18, 700); dtone(170, .16, 'triangle', .1, 55); }
+  function sfxThud() { noiseHit(.13, 'lowpass', 520, 1, .28, 180); dtone(115, .14, 'sine', .12, 48); }
+  function sfxPop(gold) { noiseHit(gold ? .18 : .09, 'highpass', 1300, 1, gold ? .4 : .3, 3000); dtone(gold ? 1250 : 650, .1, 'square', .09, 160); }
+  function sfxSplash(big) { noiseHit(big ? .4 : .22, 'bandpass', 950, 1.1, big ? .3 : .14, 1800); dtone(520, .14, 'sine', .07, 120); }
+  function sfxPlop() { dtone(620, .1, 'sine', .08, 140); noiseHit(.07, 'bandpass', 1600, 2, .08); }
+  function sfxCast() { noiseHit(.3, 'bandpass', 600, 1.5, .12, 2400); }
+  function sfxGallop(v) { noiseHit(.06, 'lowpass', 420, 1, .09 + .12 * (v || 0), 150); }
+  function sfxCoin() { [659, 784, 1046, 1318].forEach(function(f, i) { dtone(f, .14, 'square', .06, null, i * .09); }); noiseHit(.25, 'highpass', 6000, 1, .08); }
+  function startCrowd() { if (_crowd) return; var a = ensureDAC(); if (!a) return; try { var src = a.createBufferSource(); src.buffer = noiseBuf(); src.loop = true; var f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520; var g = a.createGain(); g.gain.value = D.sound ? .05 : 0; src.connect(f); f.connect(g); g.connect(a.destination); src.start(); _crowd = { src: src, g: g }; } catch (e) {} }
+  function stopCrowd() { if (!_crowd) return; try { _crowd.src.stop(); } catch (e) {} _crowd = null; }
+  function cheerCrowd() { if (!_crowd) return; try { var t = _crowd.g.context.currentTime; _crowd.g.gain.cancelScheduledValues(t); _crowd.g.gain.setValueAtTime(_crowd.g.gain.value, t); _crowd.g.gain.linearRampToValueAtTime(D.sound ? .2 : 0, t + .15); _crowd.g.gain.exponentialRampToValueAtTime(.05, t + 1.6); } catch (e) {} }
+
+  /* জুস */
+  function slowmo(s, d) { D.TS = s; D.TS_T = d; }
+  function addShake(v) { D.SHAKE = Math.max(D.SHAKE, v); }
+  function burst3(pos, color, n, speed, up, life, size) {
+    if (!D.scene) return;
+    if (!PGEO) PGEO = new THREE.SphereGeometry(.09, 6, 5);
+    for (var i = 0; i < (n || 12); i++) {
+      var m = new THREE.Mesh(PGEO, new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 1 }));
+      m.scale.setScalar((size ? size / .09 : 1) * srnd(.6, 1.4));
+      m.position.copy(pos); D.scene.add(m);
+      var a = Math.random() * Math.PI * 2;
+      parts.push({ m: m, vx: Math.cos(a) * srnd(.2, 1) * (speed || 3), vy: srnd(.4, 1.2) * (up || 3), vz: Math.sin(a) * srnd(.2, 1) * (speed || 3), t: 0, life: (life || .7) * srnd(.6, 1.2), grav: 6 });
+    }
+  }
+  function clearParts() { parts.forEach(function(p) { D.scene.remove(p.m); }); parts = []; }
+  function updateParts(dt) {
+    for (var i = parts.length - 1; i >= 0; i--) { var p = parts[i]; p.t += dt; p.vy -= p.grav * dt; p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt; if (p.m.position.y < .05) { p.m.position.y = .05; p.vy *= -.3; } p.m.material.opacity = sclamp(1 - p.t / p.life, 0, 1); if (p.t > p.life) { D.scene.remove(p.m); parts.splice(i, 1); } }
+  }
+
+  /* HUD */
+  function setScore(t, l, s) { DE('duel-title').textContent = t || ''; DE('duel-line').innerHTML = l || ''; DE('duel-sub').textContent = s || ''; }
+  function setHintD(t) { var h = DE('duel-hint'); if (t) { h.textContent = t; h.classList.remove('hidden'); } else h.classList.add('hidden'); }
+  function setControlsD(h) { DE('duel-controls').innerHTML = h || ''; }
+  function setMeterD(lbl, frac, color) { var w = DE('duel-meterwrap'); if (lbl == null) { w.classList.add('hidden'); return; } w.classList.remove('hidden'); DE('duel-meterlbl').textContent = lbl; var f = DE('duel-meterfill'); f.style.width = (sclamp(frac, 0, 1) * 100) + '%'; if (color) f.style.background = color; }
+  function popD(t, color) { var p = DE('duel-pop'); p.textContent = t; p.style.color = color || '#fff'; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); try { if (typeof haptic === 'function') haptic(20); } catch (e) {} }
+  function bannerD(emo, title, text) { DE('duel-b-emo').textContent = emo; DE('duel-b-title').textContent = title; DE('duel-b-text').innerHTML = text; DE('duel-banner').classList.remove('hidden'); dtone(660, .15, 'triangle', .09, 990); dtone(880, .22, 'triangle', .09, 1320, .12); }
+  function hideBannerD() { DE('duel-banner').classList.add('hidden'); }
+  function holdBtnD(id, down, up) {
+    var b = DE(id); if (!b) return;
+    b.addEventListener('pointerdown', function(e) { e.preventDefault(); b.classList.add('down'); if (down) down(); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function(ev) { b.addEventListener(ev, function() { b.classList.remove('down'); if (up) up(); }); });
+    b.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+  }
+  function winCoins() {
+    if (D.coinDone) return; D.coinDone = true;
+    try { save.coins += 100; save.stats.totalCoins = (save.stats.totalCoins || 0) + 100; persistSave(); refreshHomeUI(); } catch (e) {}
+    sfxCoin(); popD('+100 🪙 কয়েন!', '#fde047');
+    try { if (typeof showToast === 'function') showToast('🏆 জিতেছো! +১০০ কয়েন 🪙'); } catch (e) {}
+  }
+
+  /* নেট সিঙ্ক */
+  function peer() { try { if (typeof Net !== 'undefined' && Net.on) { var ks = Object.keys(Net.peers || {}); if (ks.length) return Net.peers[ks[0]]; } } catch (e) {} return null; }
+  function onlineNow() { return !!peer(); }
+  function sendEv(type, data) {
+    var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    D.evOut.push({ id: id, t: Date.now(), type: type, data: data });
+    if (D.evOut.length > 6) D.evOut.shift();
+    try { if (typeof Net !== 'undefined' && Net.soon) Net.soon(); } catch (e) {}
+  }
+  function outDuel() {
+    if (!D.active && !D.pending && !D.evOut.length) return null;
+    var now = Date.now();
+    var o = { g: D.key || '', lvl: D.lvl, ev: D.evOut.filter(function(e) { return now - e.t < 25000; }) };
+    if (D.game && D.game.sync) { try { o.s = D.game.sync(); } catch (e) {} }
+    return o;
+  }
+  function inDuel(p, d) {
+    if (!d) return;
+    D.peerData = d.s || null; D.peerName = p.name || 'বন্ধু';
+    if (Array.isArray(d.ev)) d.ev.forEach(function(ev) {
+      if (!ev || !ev.id) return;
+      p._dev = p._dev || {};
+      if (p._dev[ev.id]) return; p._dev[ev.id] = 1;
+      if (ev.type === 'start') { scheduleStart(ev.data); return; }
+      if (ev.type === 'startReq') {
+        var at = Date.now() + 2600, seed = (Math.random() * 1e9) | 0;
+        sendEv('start', { g: ev.data.g, lvl: ev.data.lvl || D.lvl, at: at, seed: seed });
+        scheduleStart({ g: ev.data.g, lvl: ev.data.lvl || D.lvl, at: at, seed: seed });
+        try { showToast('👥 বন্ধু ম্যাচ চেয়েছে — শুরু হচ্ছে!'); } catch (e) {}
+        return;
+      }
+      if (D.game && D.game.onRemote) { try { D.game.onRemote(ev.type, ev.data || {}); } catch (e) {} }
+    });
+  }
+  function scheduleStart(data) {
+    if (!data || !data.g) return;
+    if (D.pending && D.pending.at === data.at) return;
+    if (Date.now() - data.at > 9000) return;
+    D.pending = data;
+    if (state.screen !== 'explore') { try { startExploreMode(); } catch (e) {} }
+    clearInterval(D.pendTimer);
+    D.pendTimer = setInterval(function() {
+      var pd = D.pending; if (!pd) { clearInterval(D.pendTimer); return; }
+      if (Date.now() - pd.at > 25000) { D.pending = null; clearInterval(D.pendTimer); return; }
+      if (Date.now() >= pd.at && state.screen === 'explore') { D.pending = null; clearInterval(D.pendTimer); enterGame(pd.g, pd); }
+    }, 200);
+  }
+
+  /* 3D সাহায্য */
+  var MATC = {};
+  function Dm(c) { if (!MATC[c]) MATC[c] = new THREE.MeshLambertMaterial({ color: c }); return MATC[c]; }
+  function dmesh(p, geo, mat, x, y, z) { var m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); p.add(m); return m; }
+  function dbox(p, w, h, d, c, x, y, z) { return dmesh(p, new THREE.BoxGeometry(w, h, d), Dm(c), x, y, z); }
+  function dcyl(p, rt, rb, h, c, x, y, z, seg) { return dmesh(p, new THREE.CylinderGeometry(rt, rb, h, seg || 10), Dm(c), x, y, z); }
+  function dsph(p, r, c, x, y, z, sx, sy, sz) { var m = dmesh(p, SPH, Dm(c), x, y, z); m.scale.set(r * (sx || 1), r * (sy || 1), r * (sz || 1)); return m; }
+  function dcone(p, r, h, c, x, y, z) { return dmesh(p, new THREE.ConeGeometry(r, h, 10), Dm(c), x, y, z); }
+  function dblob(p, x, z, r) { var m = dmesh(p, new THREE.CircleGeometry(r, 18), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .22 }), x, .03, z); m.rotation.x = -Math.PI / 2; return m; }
+  function clearGroupD(g) { while (g.children.length) g.remove(g.children[0]); }
+  function makePersonD(shirt, pants, skin) {
+    var g = new THREE.Group();
+    dbox(g, .2, .85, .24, pants, -.15, .42, 0); dbox(g, .2, .85, .24, pants, .15, .42, 0);
+    dbox(g, .64, .78, .34, shirt, 0, 1.24, 0);
+    function arm(x) { var a = new THREE.Group(); a.position.set(x, 1.56, 0); dcyl(a, .07, .06, .72, shirt, 0, -.32, 0, 8); dsph(a, .09, skin || 0xf5d7a1, 0, -.68, 0); g.add(a); return a; }
+    var aL = arm(-.42), aR = arm(.42);
+    dsph(g, .27, skin || 0xf5d7a1, 0, 1.92, 0);
+    dsph(g, .29, shirt, 0, 2.02, 0, 1, .55, 1); dbox(g, .4, .05, .3, shirt, 0, 1.98, -.32);
+    dblob(g, 0, 0, .55);
+    return { g: g, armL: aL, armR: aR };
+  }
+  function makeArrowD(fletch) {
+    var g = new THREE.Group();
+    var sh = dcyl(g, .035, .035, 1.15, 0xa16207, 0, 0, 0, 7); sh.rotation.x = Math.PI / 2;
+    var tip = dcone(g, .09, .3, 0xd1d5db, 0, 0, .68); tip.rotation.x = Math.PI / 2;
+    dbox(g, .02, .22, .3, fletch || 0xdc2626, 0, .08, -.45); dbox(g, .22, .02, .3, fletch || 0xdc2626, 0, 0, -.45);
+    return g;
+  }
+
+  function buildWorldD() {
+    var w = new THREE.Group(); D.scene.add(w);
+    var cv = document.createElement('canvas'); cv.width = cv.height = 256; var cx = cv.getContext('2d');
+    cx.fillStyle = '#69a84f'; cx.fillRect(0, 0, 256, 256);
+    for (var i = 0; i < 2200; i++) { cx.fillStyle = ['#5da244', '#79bc5e', '#8fca72', '#54963d'][(Math.random() * 4) | 0]; cx.fillRect(Math.random() * 256, Math.random() * 256, 3, 3); }
+    var tex = new THREE.CanvasTexture(cv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(60, 120);
+    var ground = dmesh(w, new THREE.PlaneGeometry(600, 1200), new THREE.MeshLambertMaterial({ map: tex }), 0, 0, -320); ground.rotation.x = -Math.PI / 2;
+    var road = dmesh(w, new THREE.PlaneGeometry(500, 9), Dm(0xc9a870), 0, .02, 34); road.rotation.x = -Math.PI / 2;
+    function tree(x, z, s) {
+      var g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s || 1); w.add(g);
+      dcyl(g, .16, .24, 1.6, 0x6b4423, 0, .8, 0, 7);
+      dsph(g, 1.15, 0x2f7d33, 0, 2.4, 0); dsph(g, .85, 0x3d9142, -.7, 1.9, .2); dsph(g, .8, 0x2a6e2d, .7, 2, .1);
+    }
+    var placed = 0, tries = 0;
+    while (placed < 55 && tries++ < 600) {
+      var x = srnd(-210, 210), z = srnd(-260, 90);
+      if (x > 8 && x < 42 && z < 75 && z > -640) continue;
+      if (Math.hypot(x - 40, z - 6) < 19) continue;
+      if (x > -42 && x < -14 && z > -30 && z < 28) continue;
+      if (x > -64 && x < -12 && z > -42 && z < 38) continue;
+      tree(x, z, srnd(.8, 1.9)); placed++;
+    }
+    [[-58, 52], [-72, 18], [58, 52], [70, 26], [-58, -68], [62, -58]].forEach(function(hp, i) {
+      var g = new THREE.Group(); g.position.set(hp[0], 0, hp[1]); g.rotation.y = i * 1.3; w.add(g);
+      dbox(g, 5, 2.8, 4, [0xe8c99a, 0xf3ead6, 0xd9e6c3, 0xf0d5a8][i % 4], 0, 1.4, 0);
+      var rf = dcone(g, 4.1, 2.2, [0x2f7d6b, 0xa8542f, 0x3d6fa8][i % 3], 0, 3.9, 0); rf.scale.z = .78;
+      dbox(g, 1, 1.7, .15, 0x6b4423, 0, .85, 2.02); dbox(g, .9, .9, .1, 0x7dd3fc, -1.4, 1.7, 2.02); dbox(g, .9, .9, .1, 0x7dd3fc, 1.4, 1.7, 2.02);
+      dblob(g, 0, 0, 3.4);
+    });
+    [[-190, -160, 60, 46], [200, -220, 80, 60], [-210, -320, 90, 66], [190, -60, 55, 40]].forEach(function(h) {
+      dcone(w, h[2], h[3], 0x7e9bb5, h[0], h[3] / 2 - 4, h[1]);
+      dcone(w, h[2] * .34, h[3] * .34, 0xffffff, h[0], h[3] - 4 - h[3] * .17, h[1]);
+    });
+    for (var c = 0; c < 9; c++) {
+      var cg = new THREE.Group();
+      var cm = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: .92 });
+      [[0, 0, 0, 4], [4.5, .4, 0, 3], [-4.2, .3, .5, 2.7], [1.5, 1.2, -1, 2.6]].forEach(function(sp) { var m = new THREE.Mesh(SPH, cm); m.position.set(sp[0], sp[1], sp[2]); m.scale.set(sp[3], sp[3] * .5, sp[3] * .7); cg.add(m); });
+      cg.position.set(srnd(-220, 220), srnd(34, 58), srnd(-260, 90));
+      cg.userData.sp = srnd(.5, 1.6); w.add(cg); clouds.push(cg);
+    }
+    sunMesh = dmesh(w, SPH, new THREE.MeshBasicMaterial({ color: 0xfde047 }), 80, 60, -140); sunMesh.scale.setScalar(9);
+  }
+
+  function buildArcheryD() {
+    var g = new THREE.Group(); g.visible = false; D.scene.add(g); GRP.archery = g;
+    var lane = dmesh(g, new THREE.PlaneGeometry(9, 58), Dm(0xc9a870), -28, .02, 0); lane.rotation.x = -Math.PI / 2;
+    for (var i = 0; i < 12; i++) { dbox(g, .18, .9, .18, 0x6b4423, -32.6, .45, 20 - i * 4.4); dbox(g, .18, .9, .18, 0x6b4423, -23.4, .45, 20 - i * 4.4); }
+    var tg = new THREE.Group(); tg.position.set(-28, 0, -18); g.add(tg); GRP.target = tg;
+    dbox(tg, .22, 2.2, .22, 0x6b4423, -.9, .9, -.4).rotation.x = .25; dbox(tg, .22, 2.2, .22, 0x6b4423, .9, .9, -.4).rotation.x = .25;
+    [[1.85, 0xf8fafc, 0], [1.55, 0x2563eb, .1], [1.2, 0xf8fafc, .2], [.85, 0xdc2626, .3], [.5, 0xf8fafc, .4], [.28, 0xfacc15, .5], [.13, 0xdc2626, .6]].forEach(function(r) {
+      var d = dmesh(tg, new THREE.CylinderGeometry(r[0], r[0], .16, 36), Dm(r[1]), 0, 2.35, r[2]); d.rotation.x = Math.PI / 2;
+    });
+    dblob(tg, 0, 0, 2.2);
+    GRP.flags = [];
+    [-33.5, -22.5].forEach(function(fx) {
+      dcyl(g, .05, .06, 3.6, 0x6b4423, fx, 1.8, -14, 7);
+      var fl = dbox(g, 1.2, .7, .04, fx < -28 ? 0xef4444 : 0x3b82f6, fx + (fx < -28 ? .62 : -.62), 3.25, -14);
+      GRP.flags.push(fl);
+    });
+    [[-33, 8], [-23, 2], [-33, -6]].forEach(function(hp) { var h = dcyl(g, .7, .7, .9, 0xd9c13f, hp[0], .45, hp[1], 14); h.rotation.z = Math.PI / 2; });
+    GRP.archAI = makePersonD(0x2563eb, 0x334155, 0xc68850);
+    GRP.archAI.g.position.set(-34, 0, 16); GRP.archAI.g.rotation.y = Math.PI; g.add(GRP.archAI.g);
+    GRP.stuck = new THREE.Group(); g.add(GRP.stuck);
+    var tg2 = new THREE.BufferGeometry(); tg2.setAttribute('position', new THREE.BufferAttribute(new Float32Array(22 * 3), 3));
+    GRP.traj = new THREE.Line(tg2, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .85 }));
+    GRP.traj.visible = false; GRP.traj.frustumCulled = false; g.add(GRP.traj);
+  }
+
+  function buildRaceD() {
+    var g = new THREE.Group(); g.visible = false; D.scene.add(g); GRP.race = g;
+    var track = dmesh(g, new THREE.PlaneGeometry(18, 700), Dm(0xb08954), 24, .025, -270); track.rotation.x = -Math.PI / 2;
+    [19.5, 23.5, 27.5].forEach(function(x) { var l = dmesh(g, new THREE.PlaneGeometry(.14, 700), new THREE.MeshBasicMaterial({ color: 0xffffff }), x, .05, -270); l.rotation.x = -Math.PI / 2; });
+    var sl = dmesh(g, new THREE.PlaneGeometry(18, 1.4), new THREE.MeshBasicMaterial({ color: 0xffffff }), 24, .06, 30); sl.rotation.x = -Math.PI / 2;
+    var cv = document.createElement('canvas'); cv.width = cv.height = 128; var cx = cv.getContext('2d');
+    for (var i = 0; i < 8; i++) for (var j = 0; j < 8; j++) { cx.fillStyle = (i + j) % 2 ? '#111' : '#fff'; cx.fillRect(i * 16, j * 16, 16, 16); }
+    var chk = new THREE.CanvasTexture(cv); chk.wrapS = chk.wrapT = THREE.RepeatWrapping; chk.repeat.set(3, 1);
+    var fl = dmesh(g, new THREE.PlaneGeometry(18, 2.2), new THREE.MeshBasicMaterial({ map: chk }), 24, .06, -570); fl.rotation.x = -Math.PI / 2;
+    for (var z = 40; z >= -590; z -= 14) { dbox(g, .16, 1, .16, 0x8a5a2b, 14.6, .5, z); dbox(g, .16, 1, .16, 0x8a5a2b, 33.4, .5, z); }
+    dbox(g, .5, 5.5, .5, 0xdc2626, 14.6, 2.75, 32); dbox(g, .5, 5.5, .5, 0x2563eb, 33.4, 2.75, 32);
+    dbox(g, 19.5, 1, .4, 0xf8fafc, 24, 5.6, 32);
+    for (var b = 0; b < 10; b++) dsph(g, .32, [0xef4444, 0xfacc15, 0x3b82f6, 0x22c55e][b % 4], 16 + b * 1.8, 5.6, 32.3);
+    var stand = new THREE.Group(); stand.position.set(9.5, 0, -170); g.add(stand);
+    for (var tier = 0; tier < 4; tier++) dbox(stand, 5, .9, 190, 0x9a7144, -tier * 1.2, 1 + tier * 1.05, 0);
+    var roof = dbox(stand, 8, .25, 195, 0xdc2626, -2.2, 7.2, 0); roof.rotation.z = .12;
+    dbox(stand, .4, 7, .4, 0x6b4423, -5.5, 3.5, -95); dbox(stand, .4, 7, .4, 0x6b4423, -5.5, 3.5, 95); dbox(stand, .4, 7, .4, 0x6b4423, 1.2, 3.5, -95); dbox(stand, .4, 7, .4, 0x6b4423, 1.2, 3.5, 95);
+    var crowdCols = [0xf87171, 0x60a5fa, 0xfacc15, 0x4ade80, 0xf472b6, 0xa78bfa, 0xf5d7a1];
+    for (var ci = 0; ci < 80; ci++) {
+      var tier2 = ci % 4, cz = -92 + (ci * 37) % 185, kx = -1.2 - tier2 * 1.2 + srnd(-.3, .3);
+      dsph(stand, .3, crowdCols[ci % 7], kx, 1.75 + tier2 * 1.05, cz);
+      dsph(stand, .24, 0xf5d7a1, kx, 2.25 + tier2 * 1.05, cz);
+    }
+    GRP.hurdleDefs = [120, 225, 335, 445, 530];
+    GRP.hurdleDefs.forEach(function(d) {
+      var hz = 30 - d;
+      dbox(g, .35, 1.1, .35, 0x7c4a21, 15.4, .55, hz); dbox(g, .35, 1.1, .35, 0x7c4a21, 32.6, .55, hz);
+      for (var s2 = 0; s2 < 9; s2++) dbox(g, 1.8, .32, .18, s2 % 2 ? 0xffffff : 0xdc2626, 16.3 + s2 * 2, .95, hz);
+      dbox(g, 18, .14, .14, 0x7c4a21, 24, .45, hz);
+    });
+    GRP.raceHorses = new THREE.Group(); g.add(GRP.raceHorses);
+  }
+  function makeHorseMeshD(saddle, shirt) {
+    var g = new THREE.Group();
+    var coat = 0x8a5a2b;
+    dsph(g, 1, coat, 0, 1.3, 0, .58, .55, 1.35);
+    var neck = dbox(g, .5, 1, .9, coat, 0, 1.85, -1.25); neck.rotation.x = -.65;
+    var head = dbox(g, .42, .5, 1, coat, 0, 2.2, -1.95); head.rotation.x = .35;
+    dcone(g, .11, .3, coat, -.14, 2.62, -1.7); dcone(g, .11, .3, coat, .14, 2.62, -1.7);
+    var mane = dbox(g, .14, .9, .5, 0x2b1c0d, 0, 2.25, -1.35); mane.rotation.x = -.65;
+    var tail = dcyl(g, .05, .16, 1, 0x2b1c0d, 0, 1.15, 1.55, 7); tail.rotation.x = .6;
+    dbox(g, .62, .22, 1, saddle, 0, 1.82, -.1);
+    var legs = [];
+    [[-.3, -.95], [.3, -.95], [-.3, .95], [.3, .95]].forEach(function(lp) {
+      var pivot = new THREE.Group(); pivot.position.set(lp[0], 1.05, lp[1]); g.add(pivot);
+      dcyl(pivot, .09, .07, 1.05, coat, 0, -.5, 0, 7); legs.push(pivot);
+    });
+    var jk = new THREE.Group(); jk.position.set(0, 1.9, -.1); g.add(jk);
+    dcyl(jk, .16, .2, .62, shirt, 0, .35, 0, 9);
+    dsph(jk, .21, 0xf5d7a1, 0, .88, -.05);
+    dsph(jk, .23, shirt, 0, .98, -.05, 1, .6, 1); dbox(jk, .34, .04, .3, shirt, 0, .93, -.3);
+    var aL = dcyl(jk, .05, .05, .5, shirt, -.28, .42, -.18, 7); aL.rotation.x = -.9;
+    var aR = dcyl(jk, .05, .05, .5, shirt, .28, .42, -.18, 7); aR.rotation.x = -.9;
+    dblob(g, 0, 0, 1.9);
+    return { g: g, legs: legs };
+  }
+
+  function buildFishD() {
+    var g = new THREE.Group(); g.visible = false; D.scene.add(g); GRP.fish = g;
+    var pond = dmesh(g, new THREE.CircleGeometry(15, 40), new THREE.MeshLambertMaterial({ color: 0x2ea3d8, transparent: true, opacity: .92 }), 40, .07, 6); pond.rotation.x = -Math.PI / 2;
+    var deep = dmesh(g, new THREE.CircleGeometry(15, 40), new THREE.MeshBasicMaterial({ color: 0x075985, transparent: true, opacity: .35 }), 40, .045, 6); deep.rotation.x = -Math.PI / 2;
+    var ring = dmesh(g, new THREE.TorusGeometry(15.3, 1.1, 8, 44), Dm(0xd9c08a), 40, .02, 6); ring.rotation.x = Math.PI / 2; ring.scale.z = .28;
+    for (var i = 0; i < 5; i++) dbox(g, 1.15, .18, 3.4, 0x8a5a2b, 24.6 + i * 1.2, .42, 6);
+    dbox(g, .22, 1, .22, 0x6b4423, 25, .1, 4.6); dbox(g, .22, 1, .22, 0x6b4423, 29, .1, 7.4);
+    GRP.fisher = makePersonD(0xf59e0b, 0x2563eb, 0xf5d7a1);
+    GRP.fisher.g.position.set(26.4, .5, 6); GRP.fisher.g.rotation.y = Math.PI / 2; g.add(GRP.fisher.g);
+    var rod = new THREE.Group(); rod.position.set(26.9, 2, 5.75); rod.rotation.z = -1.02; g.add(rod);
+    dcyl(rod, .03, .05, 3.6, 0x7c4a21, 0, 1.8, 0, 7);
+    GRP.rodTip = new THREE.Vector3(26.9 + Math.sin(1.02) * 3.6, 2 + Math.cos(1.02) * 3.6, 5.75);
+    GRP.fisher.armR.rotation.x = -1.1; GRP.fisher.armL.rotation.x = -.7;
+    var lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(16 * 3), 3));
+    GRP.line = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xffffff })); GRP.line.visible = false; GRP.line.frustumCulled = false; g.add(GRP.line);
+    var bob = new THREE.Group();
+    dsph(bob, .17, 0xef4444, 0, .05, 0, 1, .7, 1); dsph(bob, .17, 0xffffff, 0, -.05, 0, 1, .7, 1);
+    dcyl(bob, .02, .02, .35, 0x111111, 0, .25, 0, 6);
+    bob.visible = false; g.add(bob); GRP.bobber = bob;
+    for (var lp = 0; lp < 9; lp++) {
+      var a = lp * 2.4, rr2 = 4 + (lp * 2.7) % 9, lx = 40 + Math.cos(a) * rr2, lz = 6 + Math.sin(a) * rr2;
+      var pad = dmesh(g, new THREE.CircleGeometry(.7 + (lp % 3) * .2, 14), Dm(0x2f9e44), lx, .11, lz); pad.rotation.x = -Math.PI / 2;
+      if (lp % 3 === 0) dsph(g, .16, 0xf9a8d4, lx, .2, lz);
+    }
+    for (var rd = 0; rd < 16; rd++) {
+      var a2 = rd * 1.7, rx = 40 + Math.cos(a2) * 14.6, rz = 6 + Math.sin(a2) * 14.6;
+      if (Math.abs(rz - 6) < 2 && rx < 40) continue;
+      var reed = dcyl(g, .03, .05, srnd(1.4, 2.3), 0x4d7c0f, rx, .8, rz, 5); reed.rotation.z = srnd(-.12, .12);
+      if (rd % 3 === 0) dcyl(g, .08, .08, .35, 0x7c4a21, rx, 1.9, rz, 6);
+    }
+    GRP.catchFish = new THREE.Group();
+    dsph(GRP.catchFish, 1, 0x60a5fa, 0, 0, 0, .85, .34, .24);
+    var tl = dcone(GRP.catchFish, .3, .55, 0x2563eb, -.95, 0, 0); tl.rotation.z = Math.PI / 2;
+    dsph(GRP.catchFish, .07, 0x111111, .55, .12, .18);
+    GRP.catchFish.visible = false; g.add(GRP.catchFish);
+    GRP.goldRing = dmesh(g, new THREE.TorusGeometry(1.7, .1, 8, 28), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: .9 }), 38, .16, 6);
+    GRP.goldRing.rotation.x = Math.PI / 2; GRP.goldRing.visible = false;
+    GRP.pondFish = [];
+    for (var pf = 0; pf < 6; pf++) {
+      var fm = dsph(g, 1, 0x0c4a6e, 0, 0, 0, .8, .2, .26);
+      fm.material = new THREE.MeshBasicMaterial({ color: 0x0c4a6e, transparent: true, opacity: .45 });
+      GRP.pondFish.push({ m: fm, ph: srnd(0, 9), sp: srnd(.5, 1), r: srnd(4, 11) });
+    }
+  }
+
+  function buildBalloonD() {
+    var g = new THREE.Group(); g.visible = false; D.scene.add(g); GRP.balloon = g;
+    for (var i = 0; i < 16; i++) dbox(g, .16, 1, .16, 0x8a5a2b, -58 + i * 2.7, .5, -24);
+    dbox(g, 42, .12, .12, 0x6b4423, -38, .85, -24);
+    [[-52, 10], [-24, 12], [-46, -8], [-28, -14]].forEach(function(hp) { var h = dcyl(g, .7, .7, .95, 0xd9c13f, hp[0], .48, hp[1], 14); h.rotation.z = Math.PI / 2; });
+    dbox(g, 1.1, 1.1, 1.1, 0x9a7144, -34, .55, 18);
+    dbox(g, 1.1, 1.1, 1.1, 0xa97c50, -34, 1.62, 18).rotation.y = .4;
+    GRP.shooter = makePersonD(0xdc2626, 0x334155, 0xf5d7a1);
+    GRP.shooter.g.position.set(-38, 0, 23); GRP.shooter.g.rotation.y = Math.PI; g.add(GRP.shooter.g);
+    GRP.balloonPool = new THREE.Group(); g.add(GRP.balloonPool);
+  }
+
+  function buildVMsD() {
+    bowVM = new THREE.Group(); bowVM.position.set(.30, -.44, -1.28); D.cam.add(bowVM);
+    var pts = []; for (var i = 0; i <= 14; i++) { var a = -1.12 + i / 14 * 2.24; pts.push(new THREE.Vector3(0, Math.sin(a) * .62, -(1 - Math.cos(a)) * .3)); }
+    dmesh(bowVM, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, .035, 7), Dm(0x7c4a21), 0, 0, 0);
+    var sg = new THREE.BufferGeometry().setFromPoints([pts[0], new THREE.Vector3(0, 0, .02), pts[14]]);
+    VM.bowString = new THREE.Line(sg, new THREE.LineBasicMaterial({ color: 0xffffff })); bowVM.add(VM.bowString);
+    VM.bowTips = [pts[0], pts[14]];
+    VM.bowArrow = makeArrowD(0xdc2626); VM.bowArrow.rotation.y = Math.PI; VM.bowArrow.position.set(0, 0, .05); VM.bowArrow.scale.setScalar(1.15); bowVM.add(VM.bowArrow);
+    bowVM.visible = false;
+    slingVM = new THREE.Group(); slingVM.position.set(0, -.62, -1.05); D.cam.add(slingVM);
+    dcyl(slingVM, .035, .045, .5, 0x92400e, 0, -.25, 0, 8);
+    var l1 = dcyl(slingVM, .03, .03, .42, 0x92400e, -.13, .14, 0, 8); l1.rotation.z = .5;
+    var r1 = dcyl(slingVM, .03, .03, .42, 0x92400e, .13, .14, 0, 8); r1.rotation.z = -.5;
+    var bg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.24, .3, 0), new THREE.Vector3(0, .3, -.06), new THREE.Vector3(.24, .3, 0)]);
+    VM.slingBand = new THREE.Line(bg, new THREE.LineBasicMaterial({ color: 0xdc2626 })); slingVM.add(VM.slingBand);
+    VM.slingStone = dsph(slingVM, .05, 0x57534e, 0, .3, 0);
+    slingVM.visible = false;
+  }
+
+  function ensure() {
+    if (D.scene) return true;
+    if (typeof THREE === 'undefined') { try { showToast('3D লোড হচ্ছে… একটু পরে আবার চাপো'); } catch (e) {} return false; }
+    SPH = new THREE.SphereGeometry(1, 14, 10);
+    D.scene = new THREE.Scene();
+    D.scene.background = new THREE.Color(0x8fd3f4);
+    D.scene.fog = new THREE.Fog(0xa8dcf5, 90, 320);
+    D.cam = new THREE.PerspectiveCamera(68, window.innerWidth / Math.max(1, window.innerHeight), .08, 1600);
+    D.cam.position.set(0, 4, 30); D.scene.add(D.cam);
+    D.scene.add(new THREE.HemisphereLight(0xd6f0ff, 0x6a8f4f, .95));
+    var dl = new THREE.DirectionalLight(0xffffff, .7); dl.position.set(70, 120, 50); D.scene.add(dl);
+    buildWorldD(); buildArcheryD(); buildRaceD(); buildFishD(); buildBalloonD(); buildVMsD();
+    api.scene = D.scene; api.cam = D.cam;
+    return true;
+  }
+
+  /* ============ তীরন্দাজ ============ */
+  var ARCH_LVL = {
+    1: { dist: 24, R: 2.3, amp: .5, spd: .3, wind: 0, ai: 1.25, lab: 'সহজ' },
+    2: { dist: 31, R: 1.8, amp: 1.5, spd: .55, wind: 1.2, ai: .85, lab: 'মাঝারি' },
+    3: { dist: 37, R: 1.35, amp: 2.4, spd: .9, wind: 2.4, ai: .55, lab: 'কঠিন' }
+  };
+  function makeArcheryD(opts) {
+    var A = {}, L = ARCH_LVL[opts.lvl] || ARCH_LVL[2];
+    var TGT = { x: -28, y: 2.35, z: 16 - L.dist };
+    function dirFromAim() {
+      var base = new THREE.Vector3(TGT.x - D.cam.position.x, TGT.y - D.cam.position.y, TGT.z - D.cam.position.z).normalize();
+      var d = base.clone();
+      d.applyAxisAngle(new THREE.Vector3(0, 1, 0), D.aim.yaw);
+      var right = new THREE.Vector3().crossVectors(d, new THREE.Vector3(0, 1, 0)).normalize();
+      d.applyAxisAngle(right, D.aim.pitch);
+      return d;
+    }
+    function targetX(tt) {
+      var tot = (5 - A.pLeft) + (5 - A.aLeft);
+      return -28 + Math.sin(tt * L.spd + (A.seedPh || 0)) * L.amp * (1 + tot * .05);
+    }
+    function scoreAt(pt) {
+      var k = L.R / 1.85, d = Math.hypot(pt.x - GRP.target.position.x, pt.y - TGT.y) / (1.85 * k);
+      if (d < .15) return 100; if (d < .46) return 70; if (d < .65) return 40; if (d < .84) return 15; if (d < 1) return 10; return 0;
+    }
+    function hud() {
+      var opp = A.online ? (D.peerName || 'বন্ধু') : (A.twoP ? 'বন্ধু' : 'AI');
+      setScore('🏹 তীরন্দাজ দ্বন্দ্ব · ' + L.lab + (A.online ? ' (online)' : ''),
+        'তুমি ' + A.p + ' &nbsp;•&nbsp; ' + opp + ' ' + A.a,
+        'তীর বাকি: তুমি ' + A.pLeft + ' · প্রতিপক্ষ ' + A.aLeft + ' 🌬️ ' + (A.wind > .6 ? '➡' : A.wind < -.6 ? '⬅' : '•') + ' ' + Math.abs(A.wind).toFixed(1));
+    }
+    function resolveShot(pt, isPlayer, o2) {
+      o2 = o2 || {};
+      var sc = (o2.forceScore != null ? o2.forceScore : scoreAt(pt));
+      if (!o2.remote && isPlayer) {
+        if (A.lastPower >= .7 && A.lastPower <= .97 && sc > 0) sc += 10;
+        if (sc >= 70) { A.streak = (A.streak || 0) + 1; sc += (A.streak - 1) * 10; } else A.streak = 0;
+      }
+      if (isPlayer) A.p += sc; else A.a += sc;
+      sfxThud();
+      var wp = new THREE.Vector3(pt.x, pt.y, pt.z);
+      if (sc >= 100) { slowmo(.35, .45); addShake(.16); popD('🎯 বুলস-আই! +' + sc, '#fde047'); burst3(wp, 0xfde047, 26, 3.4, 2.5, .9, .1); }
+      else if (sc >= 70) { addShake(.14); popD('+' + sc + ' পয়েন্ট!', '#fde047'); burst3(wp, 0xfde047, 18, 3, 2.2, .8, .1); }
+      else if (sc > 0) { popD('+' + sc + ' পয়েন্ট', '#ffffff'); burst3(wp, 0xffffff, 10, 2.2, 2, .6, .09); }
+      else { popD('হাতছাড়া! ০', '#fca5a5'); }
+      hud();
+      if (A.online) {
+        if (o2.remote) {
+          A.myTurn = true; A.wind = srnd(-1, 1) * L.wind; A.phase = 'aim'; A.power = 0;
+          D.aim.yaw = 0; D.aim.pitch = .02;
+          setHintD('🎯 তোমার পালা! টেনে নিশানা ধরো');
+          if (A.pLeft <= 0 && A.aLeft <= 0) endGame();
+        } else {
+          sendEv('shot', { x: pt.x, y: pt.y, z: pt.z, score: sc });
+          A.myTurn = false; A.phase = 'waitTurn';
+          setHintD('বন্ধুর শটের অপেক্ষায়…');
+        }
+        return;
+      }
+      A.phase = 'pause'; A.pauseT = 1.25;
+    }
+    function launch(from, dir, speed, isPlayer) {
+      var arr = makeArrowD(isPlayer ? 0xdc2626 : 0x2563eb); arr.position.copy(from); D.scene.add(arr);
+      A.projectile = { m: arr, vel: dir.clone().multiplyScalar(speed), mine: isPlayer, prev: from.clone() };
+      sfxBow(); try { haptic(18); } catch (e) {}
+    }
+    function aiShoot() {
+      var tx = GRP.target.position.x;
+      var hx = tx + srandn() * L.ai, hy = TGT.y + srandn() * L.ai * .9;
+      var from = new THREE.Vector3(-34, 1.7, 15.2);
+      var dist = from.distanceTo(new THREE.Vector3(hx, hy, TGT.z));
+      var T = dist / 40, g = 4.5;
+      var vel = new THREE.Vector3((hx - from.x) / T, (hy - from.y + .5 * g * T * T) / T, (TGT.z - from.z) / T);
+      var arr = makeArrowD(0x2563eb); arr.position.copy(from); D.scene.add(arr);
+      A.projectile = { m: arr, vel: vel, mine: false, prev: from.clone() };
+      GRP.archAI.armR.rotation.x = -1.5;
+      A.phase = 'fly'; sfxBow();
+    }
+    function beginCharge() { if (!A.charging && A.phase === 'aim' && !A.projectile && !D.paused) { A.charging = true; A.power = 0; A.chargeT = 0; } }
+    function release() {
+      if (!A.charging || A.phase !== 'aim') return;
+      A.charging = false; A.screenHold = false;
+      var dir = dirFromAim();
+      var right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
+      var from = D.cam.position.clone().add(right.clone().multiplyScalar(.4)); from.y -= .35;
+      A.lastPower = A.power;
+      var speed = 26 + A.power * 24;
+      var isP = A.shooter === 0;
+      if (isP) A.pLeft--; else A.aLeft--;
+      launch(from, dir, speed, isP);
+      A.phase = 'fly'; A.power = 0; setMeterD(null);
+      hud();
+    }
+    function nextTurn2P() {
+      if (A.pLeft <= 0 && A.aLeft <= 0) { endGame(); return; }
+      A.shooter = A.shooter === 0 ? 1 : 0;
+      A.wind = srnd(-1, 1) * L.wind; D.aim.yaw = 0; D.aim.pitch = .02; A.phase = 'aim';
+      setHintD(A.shooter === 0 ? '🎯 তোমার পালা! টেনে নিশানা ধরো' : '👤 বন্ধুর পালা — ফোনটা বন্ধুকে দাও!');
+      hud();
+    }
+    function endGame() {
+      A.phase = 'end';
+      var win = A.p > A.a, tie = A.p === A.a;
+      var won = A.twoP ? !tie : win;
+      setScore('🏹 তীরন্দাজ দ্বন্দ্ব — শেষ!', 'তুমি ' + A.p + ' — প্রতিপক্ষ ' + A.a, '');
+      if (won) winCoins();
+      setTimeout(function() {
+        bannerD(tie ? '🤝' : win ? '🏆' : '🍃', tie ? 'ড্র হলো!' : win ? 'তুমি জিতলে! 🎉' : 'প্রতিপক্ষ জিতল',
+          'তুমি <b>' + A.p + '</b> পয়েন্ট<br>প্রতিপক্ষ <b>' + A.a + '</b> পয়েন্ট' + (tie ? '<br>দুজনেই সমান ভালো!' : win ? '<br>দারুণ নিশানা! 🏹<br>+১০০ 🪙' : '<br>আবার চেষ্টা করো!'));
+      }, 600);
+    }
+    return {
+      enter: function() {
+        GRP.archery.visible = true; bowVM.visible = true; slingVM.visible = false;
+        clearGroupD(GRP.stuck);
+        var peer0 = peer();
+        A = { p: 0, a: 0, pLeft: 5, aLeft: 5, phase: 'aim', pauseT: 0, wind: srnd(-1, 1) * L.wind, power: 0, charging: false, chargeT: 0, projectile: null, shooter: 0, twoP: false, online: !!opts.online, at: opts.at || Date.now(), seedPh: seeded(7, opts.seed || 1) * 6.28, streak: 0, lastPower: 0, myTurn: true };
+        if (A.online) { A.myTurn = !!(typeof Net !== 'undefined' && peer0 && Net.id < peer0.id); if (!A.myTurn) A.phase = 'waitTurn'; }
+        GRP.archAI.g.visible = true;
+        GRP.target.scale.setScalar(L.R / 1.85);
+        GRP.target.position.z = TGT.z;
+        D.aim.yaw = 0; D.aim.pitch = .02;
+        D.cam.position.set(-28, 2.05, 20.5);
+        DE('duel-cross').classList.remove('hidden');
+        setHintD(A.online ? (A.myTurn ? '🎯 তোমার পালা! স্ক্রিন টেনে নিশানা ধরো • চেপে ধরে ছাড়লে তীর!' : 'বন্ধুর শটের অপেক্ষায়…') : 'স্ক্রিন টেনে নিশানা ধরো • আঙুল চেপে ধরে রেখে ছাড়লে তীর!');
+        setControlsD('<button class="duel-bigbtn" id="duel-shoot">🏹 ধনুক টানো (ধরে রাখো)</button>' + (A.online ? '' : '<button class="duel-sidebtn" id="duel-2p">👥 ২ জন</button>'));
+        holdBtnD('duel-shoot', beginCharge, release);
+        var b2 = DE('duel-2p');
+        if (b2) b2.onclick = function() { A.twoP = !A.twoP; b2.classList.toggle('on', A.twoP); b2.textContent = A.twoP ? '👥 ২P: বন্ধু' : '👥 ২ জন'; popD(A.twoP ? '👥 বন্ধু পালা করে খেলবে!' : '🤖 AI মোড', '#fde047'); hud(); };
+        hud();
+      },
+      exit: function() {
+        GRP.archery.visible = false; bowVM.visible = false; GRP.traj.visible = false;
+        D.cam.fov = 68; D.cam.updateProjectionMatrix();
+        if (A.projectile) { D.scene.remove(A.projectile.m); A.projectile = null; }
+        DE('duel-cross').classList.add('hidden'); setMeterD(null);
+      },
+      keyDown: function(c) { if (c === 'Space') beginCharge(); },
+      keyUp: function(c) { if (c === 'Space') release(); },
+      touchBegin: function() { if (!A.charging && A.phase === 'aim' && !A.projectile && !D.paused) { A.screenHold = true; beginCharge(); if (!A.charging) A.screenHold = false; } },
+      touchEnd: function() { if (A.screenHold) { A.screenHold = false; release(); } },
+      touchCancel: function() { if (A.screenHold) { A.screenHold = false; A.charging = false; A.power = 0; setMeterD(null); } },
+      onRemote: function(type, data) {
+        if (type !== 'shot' || !A || A.phase === 'end') return;
+        A.aLeft = Math.max(0, A.aLeft - 1);
+        var hit = new THREE.Vector3(data.x, data.y, data.z);
+        var from = new THREE.Vector3(-34, 1.7, 15.2);
+        var dist = from.distanceTo(hit), T = Math.max(.45, dist / 38), g = 4.5;
+        var vel = new THREE.Vector3((hit.x - from.x) / T, (hit.y - from.y + .5 * g * T * T) / T, (hit.z - from.z) / T);
+        var arr = makeArrowD(0x2563eb); arr.position.copy(from); D.scene.add(arr);
+        A.projectile = { m: arr, vel: vel, mine: false, prev: from.clone(), forceScore: data.score, remote: true };
+        A.phase = 'fly'; GRP.archAI.armR.rotation.x = -1.5;
+        hud();
+      },
+      update: function(dt, t) {
+        var tt = (Date.now() - A.at) / 1000;
+        var tot = (5 - A.pLeft) + (5 - A.aLeft);
+        GRP.target.position.x = -28 + Math.sin(tt * L.spd + A.seedPh) * L.amp * (1 + tot * .05);
+        GRP.flags.forEach(function(f, i) { f.rotation.y = Math.sin(t * 3 + i * 2) * A.wind * .25; });
+        var swayAmp = A.charging ? (1 + A.power * 2) : 1;
+        var dir = dirFromAim();
+        dir.x += Math.sin(t * 1.6) * .004 * swayAmp; dir.y += Math.cos(t * 2.1) * .004 * swayAmp; dir.normalize();
+        D.cam.position.set(-28, 2.05, 20.5);
+        D.cam.lookAt(D.cam.position.clone().add(dir.clone().multiplyScalar(20)));
+        var wantFov = A.charging ? 54 : 68;
+        if (Math.abs(D.cam.fov - wantFov) > .15) { D.cam.fov += (wantFov - D.cam.fov) * Math.min(1, dt * 7); D.cam.updateProjectionMatrix(); }
+        bowVM.position.y = -.44 + Math.sin(t * 1.8) * .006;
+        var gp = VM.bowString.geometry.attributes.position;
+        var pull = A.charging ? A.power * .32 : .03;
+        gp.setXYZ(1, 0, 0, pull); gp.needsUpdate = true;
+        VM.bowArrow.position.z = .05 + pull;
+        VM.bowArrow.visible = A.phase === 'aim' && !A.projectile;
+        if (A.charging) {
+          A.chargeT += dt;
+          A.power = Math.min(1, A.power + dt * 1.25);
+          var dirT = dirFromAim(), spT = 26 + A.power * 24;
+          var rT = new THREE.Vector3().crossVectors(dirT, new THREE.Vector3(0, 1, 0)).normalize();
+          var pp = D.cam.position.clone().add(rT.clone().multiplyScalar(.4)); pp.y -= .35;
+          var vv = dirT.clone().multiplyScalar(spT);
+          var arrT = GRP.traj.geometry.attributes.position;
+          for (var ti = 0; ti < 22; ti++) { arrT.setXYZ(ti, pp.x, pp.y, pp.z); for (var tsub = 0; tsub < 3; tsub++) { vv.y -= 4.5 * .015; vv.x += A.wind * .015 * 1.1; pp.add(vv.clone().multiplyScalar(.015)); } }
+          arrT.needsUpdate = true; GRP.traj.visible = true;
+          setMeterD('💪 শক্তি — সোনালি জোনে ছাড়ো!', A.power, A.power >= .7 && A.power <= .97 ? '#fde047' : A.power > .97 ? '#f87171' : '#4ade80');
+        } else if (A.phase === 'aim') { GRP.traj.visible = false; setMeterD('🏹 ধনুক টানতে বোতাম চেপে ধরো', 0, '#4ade80'); }
+        if (A.projectile) {
+          var pr = A.projectile;
+          pr.prev.copy(pr.m.position);
+          pr.vel.y -= 4.5 * dt; pr.vel.x += A.wind * dt * 1.1;
+          pr.m.position.add(pr.vel.clone().multiplyScalar(dt));
+          if (Math.random() < .55) burst3(pr.m.position.clone(), 0xffffff, 1, .15, .1, .3, .05);
+          pr.m.lookAt(pr.m.position.clone().add(pr.vel));
+          var planeZ = TGT.z + .6 * (L.R / 1.85);
+          var crossed = pr.prev.z > planeZ && pr.m.position.z <= planeZ;
+          if (crossed) {
+            var f = (pr.prev.z - planeZ) / Math.max(.0001, pr.prev.z - pr.m.position.z);
+            var hit = pr.prev.clone().lerp(pr.m.position, f); hit.z = planeZ;
+            var stuck = pr.m; D.scene.remove(stuck); stuck.position.copy(hit);
+            GRP.stuck.add(stuck);
+            if (GRP.stuck.children.length > 12) GRP.stuck.remove(GRP.stuck.children[0]);
+            A.projectile = null;
+            resolveShot(hit, pr.mine, pr.remote ? { remote: true, forceScore: pr.forceScore } : null);
+          } else if (pr.m.position.y < .03 || pr.m.position.z < TGT.z - 14) {
+            var hp = pr.m.position.clone(); D.scene.remove(pr.m); A.projectile = null;
+            popD('মাটিতে পড়লো! ০', '#fca5a5'); dtone(200, .12, 'sine', .05, 120);
+            if (A.online && !pr.remote) { sendEv('shot', { x: hp.x, y: hp.y, z: hp.z, score: 0 }); A.myTurn = false; A.phase = 'waitTurn'; setHintD('বন্ধুর শটের অপেক্ষায়…'); }
+            else if (pr.forceScore != null) resolveShot(hp, false, { remote: true, forceScore: pr.forceScore });
+            else { A.phase = 'pause'; A.pauseT = 1; hud(); }
+          }
+        } else if (A.phase === 'pause' && !A.online) {
+          A.pauseT -= dt;
+          if (A.pauseT <= 0) {
+            if (A.twoP) nextTurn2P();
+            else if (A.pLeft <= 0 && A.aLeft <= 0) endGame();
+            else if (A.shooter === 0 && A.aLeft > 0) { A.shooter = 1; A.aLeft--; aiShoot(); setHintD('🤖 AI এর পালা — ওর শট দেখো…'); hud(); }
+            else { A.phase = 'aim'; A.wind = srnd(-1, 1) * L.wind; A.shooter = 0; setHintD('🎯 তোমার পালা! টেনে টেনে নিশানা ধরো'); hud(); }
+          }
+        }
+        GRP.archAI.armR.rotation.x = A.phase === 'fly' ? -1.5 : -.25;
+      }
+    };
+  }
+
+  /* ============ বেলুন ============ */
+  var BAL_LVL = {
+    1: { rMul: 1.55, spMin: 1.0, spMax: 1.6, spawn: .85, max: 9, gold: .15, drift: 1, lab: 'সহজ' },
+    2: { rMul: 1.3, spMin: 1.5, spMax: 2.4, spawn: .7, max: 9, gold: .12, drift: 1.4, lab: 'মাঝারি' },
+    3: { rMul: 1.0, spMin: 2.2, spMax: 3.4, spawn: .5, max: 11, gold: .08, drift: 2.2, lab: 'কঠিন' }
+  };
+  var BCOL = [{ c: 0xef4444, v: 10, r: .85 }, { c: 0x3b82f6, v: 15, r: .8 }, { c: 0x22c55e, v: 20, r: .75 }, { c: 0xa855f7, v: 30, r: .68 }, { c: 0xfacc15, v: 50, r: .55, gold: 1 }];
+  function makeBalloonD(opts) {
+    var B = {}, P = BAL_LVL[opts.lvl] || BAL_LVL[2];
+    function hud() {
+      var opp = B.onl ? (D.peerName || 'বন্ধু') : 'AI';
+      setScore('🎈 বেলুন ফাটানো · ' + P.lab + (B.onl ? ' (online)' : ''),
+        'তুমি ' + B.me + ' &nbsp;•&nbsp; ' + opp + ' ' + B.ai,
+        '⏱️ ' + Math.ceil(Math.max(0, B.timeLeft)) + ' সেকেন্ড · কম্বো x' + B.combo);
+    }
+    function dirVec() { return new THREE.Vector3(Math.sin(D.aim.yaw) * Math.cos(D.aim.pitch), Math.sin(D.aim.pitch), -Math.cos(D.aim.yaw) * Math.cos(D.aim.pitch)); }
+    function spawnBalloon(idx) {
+      if (B.dead[idx]) return null;
+      var s1 = seeded(idx * 3 + 1, B.seed), s2 = seeded(idx * 3 + 2, B.seed), s3 = seeded(idx * 3 + 3, B.seed), s4 = seeded(idx * 3 + 4, B.seed);
+      var ci = s3 < P.gold ? 4 : (s2 * 4) | 0; var q = BCOL[ci];
+      var g = new THREE.Group();
+      var m2 = dmesh(g, SPH, q.gold ? new THREE.MeshBasicMaterial({ color: q.c }) : Dm(q.c), 0, 0, 0);
+      m2.scale.set(q.r * P.rMul * 1.35, q.r * P.rMul * 1.55, q.r * P.rMul * 1.35);
+      var kn = dcone(g, .14, .18, q.c, 0, -q.r * P.rMul * 1.55, 0); kn.rotation.x = Math.PI;
+      dcyl(g, .015, .015, .7, 0xffffff, 0, -q.r * P.rMul * 1.55 - .4, 0, 5);
+      var b = { g: g, idx: idx, r: q.r * P.rMul * 1.5, val: q.v, gold: q.gold, sp: slerp(P.spMin, P.spMax, s1) + (q.gold ? .6 : 0), ph: s4 * 9, sw: .6 + seeded(idx * 3 + 5, B.seed) * P.drift, spawnT: idx * P.spawn, bx: -56 + seeded(idx * 3 + 6, B.seed) * 36, bz: -36 + seeded(idx * 3 + 7, B.seed) * 28 };
+      g.position.set(b.bx, 1, b.bz); g.visible = false;
+      GRP.balloonPool.add(g); B.balloons.push(b);
+      return b;
+    }
+    function popBalloon(b, giveScore) {
+      B.dead[b.idx] = 1;
+      var wp = b.g.position.clone();
+      if (giveScore) {
+        var gain = b.val * B.combo;
+        B.me += gain;
+        popD('+' + gain + (B.combo > 1 ? ' 🔥x' + B.combo : ''), b.gold ? '#fde047' : '#ffffff');
+        burst3(wp, b.gold ? 0xfacc15 : 0xffffff, b.gold ? 30 : 18, 3.4, 2.6, .8, .11);
+        burst3(wp, b.g.children[0].material.color ? b.g.children[0].material.color.getHex() : 0xffffff, 10, 2.6, 2, .7, .1);
+        sfxPop(b.gold);
+        if (b.gold) { slowmo(.45, .3); addShake(.22); } else addShake(.09);
+        B.combo = Math.min(5, B.combo + 1); B.comboT = 3;
+        if (B.onl) { sendEv('pop', { idx: b.idx, total: B.me }); }
+        if (b.gold) {
+          for (var ci2 = B.balloons.length - 1; ci2 >= 0; ci2--) {
+            var cb = B.balloons[ci2];
+            if (cb !== b && cb.g.visible && cb.g.position.distanceTo(wp) < 5.5) {
+              B.dead[cb.idx] = 1; B.me += cb.val;
+              if (B.onl) sendEv('pop', { idx: cb.idx, total: B.me });
+              burst3(cb.g.position.clone(), 0xfacc15, 10, 2.6, 2, .6, .1);
+              GRP.balloonPool.remove(cb.g); B.balloons.splice(ci2, 1);
+            }
+          }
+        }
+      } else {
+        burst3(wp, b.gold ? 0xfacc15 : 0xffffff, 16, 3, 2.4, .7, .1);
+        sfxPop(b.gold);
+      }
+      var ix = B.balloons.indexOf(b);
+      if (ix >= 0) { GRP.balloonPool.remove(b.g); B.balloons.splice(ix, 1); }
+      hud();
+    }
+    function fire() {
+      if (B.over || B.cool > 0 || D.paused) return;
+      B.cool = .3;
+      var d = dirVec();
+      var from = new THREE.Vector3(-38, 1.9, 27.2);
+      var st = dmesh(D.scene, SPH, Dm(0x44403c), from.x, from.y, from.z); st.scale.setScalar(.17);
+      var aimPt = D.cam.position.clone().add(d.clone().multiplyScalar(42)); aimPt.y += .9;
+      B.stones.push({ m: st, vel: aimPt.sub(from).normalize().multiplyScalar(64) });
+      noiseHit(.08, 'bandpass', 1800, 1, .12, 3200);
+      GRP.shooter.armR.rotation.x = -1.3;
+    }
+    function endGameB() {
+      B.over = true;
+      var opp = B.onl ? B.ai : B.ai;
+      var win = B.me > opp, tie = B.me === opp;
+      if (win) winCoins();
+      hud();
+      setTimeout(function() {
+        bannerD(tie ? '🤝' : win ? '🏆' : '🎈', tie ? 'ড্র হলো!' : win ? 'তুমি জিতলে! 🎉' : 'প্রতিপক্ষ জিতল',
+          'তুমি <b>' + B.me + '</b> পয়েন্ট<br>প্রতিপক্ষ <b>' + opp + '</b> পয়েন্ট' + (win ? '<br>+১০০ 🪙 কয়েন!' : ''));
+      }, 600);
+    }
+    return {
+      enter: function() {
+        GRP.balloon.visible = true; bowVM.visible = false; slingVM.visible = true;
+        clearGroupD(GRP.balloonPool);
+        B = { me: 0, ai: 0, timeLeft: 45, combo: 1, comboT: 0, balloons: [], stones: [], aiT: srnd(2, 4), over: false, cool: 0, seed: opts.seed || ((Math.random() * 1e9) | 0), at: opts.at || Date.now(), onl: !!opts.online, dead: {}, nextIdx: 0, matchT: 0 };
+        D.aim.yaw = 0; D.aim.pitch = .32; D.aim.px = window.innerWidth / 2; D.aim.py = window.innerHeight / 2;
+        D.cam.position.set(-38, 2.5, 33.5);
+        DE('duel-cross').classList.remove('hidden');
+        setHintD('👆 আঙুল যেখানে নেবে ওখানেই নিশানা • tap বা FIRE = গুলি!');
+        setControlsD('<button class="duel-bigbtn red" id="duel-fire">💥 FIRE!</button>');
+        DE('duel-fire').addEventListener('pointerdown', function(e) { e.preventDefault(); fire(); });
+        hud();
+      },
+      exit: function() {
+        GRP.balloon.visible = false; slingVM.visible = false;
+        var chx = DE('duel-cross'); chx.classList.add('hidden'); chx.style.left = '50%'; chx.style.top = '50%';
+        if (B.stones) B.stones.forEach(function(s2) { D.scene.remove(s2.m); });
+        setMeterD(null);
+      },
+      keyDown: function(c) { if (c === 'Space' || c === 'KeyF') fire(); },
+      tapFire: function() { fire(); },
+      sync: function() { return { s: B.me }; },
+      onRemote: function(type, data) {
+        if (type !== 'pop' || !B || B.over) return;
+        B.ai = data.total | 0; B.dead[data.idx] = 1;
+        for (var i = B.balloons.length - 1; i >= 0; i--) if (B.balloons[i].idx === data.idx) { popBalloon(B.balloons[i], false); break; }
+        hud();
+      },
+      update: function(dt, t) {
+        var d = dirVec();
+        D.cam.position.set(-38, 2.5, 33.5);
+        D.cam.lookAt(D.cam.position.clone().add(d.clone().multiplyScalar(20)));
+        var chEl = DE('duel-cross');
+        chEl.style.left = (D.aim.px || window.innerWidth / 2) + 'px'; chEl.style.top = (D.aim.py || window.innerHeight / 2) + 'px';
+        GRP.shooter.armR.rotation.x = slerp(GRP.shooter.armR.rotation.x, -D.aim.pitch - .5, Math.min(1, dt * 8));
+        GRP.shooter.armL.rotation.x = slerp(GRP.shooter.armL.rotation.x, -D.aim.pitch - .3, Math.min(1, dt * 8));
+        VM.slingStone.visible = B.cool <= 0;
+        if (B.over) return;
+        B.matchT = (Date.now() - B.at) / 1000;
+        B.timeLeft = 45 - B.matchT;
+        B.cool -= dt;
+        while (B.nextIdx * P.spawn <= B.matchT && B.nextIdx < 80) spawnBalloon(B.nextIdx++);
+        if (!B.onl) {
+          B.aiT -= dt;
+          if (B.aiT <= 0) { B.aiT = srnd(1.8, 4); var pts = [10, 15, 20, 30, 50][(Math.random() * 5) | 0]; B.ai += pts; popD('AI +' + pts, '#f0abfc'); dtone(500, .05, 'sine', .02, 700); }
+        } else {
+          var fp = peer();
+          if (fp && D.peerData && D.peerData.s != null) B.ai = D.peerData.s | 0;
+        }
+        if (B.comboT > 0) { B.comboT -= dt; if (B.comboT <= 0) B.combo = 1; }
+        for (var i = B.balloons.length - 1; i >= 0; i--) {
+          var b = B.balloons[i];
+          var age = B.matchT - b.spawnT;
+          b.g.visible = age >= 0;
+          b.g.position.set(b.bx + Math.sin(B.matchT * b.sw + b.ph) * 1.1, 1 + b.sp * Math.max(0, age), b.bz);
+          b.g.rotation.z = Math.sin(B.matchT * b.sw + b.ph) * .12;
+          if (b.g.position.y > 26 || b.g.position.x < -62 || b.g.position.x > -14) { GRP.balloonPool.remove(b.g); B.balloons.splice(i, 1); }
+        }
+        for (var j = B.stones.length - 1; j >= 0; j--) {
+          var s2 = B.stones[j];
+          s2.vel.y -= 3.2 * dt;
+          s2.m.position.add(s2.vel.clone().multiplyScalar(dt));
+          if (Math.random() < .6) burst3(s2.m.position.clone(), 0xfde68a, 1, .12, .08, .3, .05);
+          var hit = false;
+          for (var k = B.balloons.length - 1; k >= 0; k--) {
+            var bb = B.balloons[k];
+            if (bb.g.visible && s2.m.position.distanceTo(bb.g.position) < bb.r + .55) { popBalloon(bb, true); hit = true; break; }
+          }
+          if (hit || s2.m.position.y < 0 || s2.m.position.y > 60 || Math.abs(s2.m.position.x) > 160 || s2.m.position.z < -220) { D.scene.remove(s2.m); B.stones.splice(j, 1); }
+        }
+        if (B.combo > 1) setMeterD('🔥 কম্বো x' + B.combo + ' — গুলি করে স্কোর বাড়াও!', B.comboT / 3, '#fb923c'); else setMeterD(null);
+        if (Math.floor(B.timeLeft) !== B._ls) { B._ls = Math.floor(B.timeLeft); hud(); }
+        if (B.timeLeft <= 0) endGameB();
+      }
+    };
+  }
+
+  /* ============ ঘোড়দৌড় ============ */
+  function makeRaceD(opts) {
+    var R = {};
+    var LANES = [17.5, 21.5, 25.5, 29.5];
+    var SADD = [0xdc2626, 0x2563eb, 0xf59e0b, 0x16a34a];
+    var HNAMES = ['তুমি', 'নীল ঘোড়া', 'সোনা ঘোড়া', 'সবুজ ঘোড়া'];
+    var DIST = 600, STARTZ = 30;
+    function hudR() {
+      if (!R.horses) return;
+      var sorted = R.horses.slice().sort(function(a, b) { return b.d - a.d; });
+      var pos = sorted.indexOf(R.horses[0]) + 1;
+      if (R._lastPos && pos < R._lastPos && R.go) { popD(pos === 1 ? '👑 ১ম স্থান!' : '⬆️ ' + pos + ' নম্বরে উঠলে!', '#4ade80'); cheerCrowd(); }
+      R._lastPos = pos;
+      setScore('🐎 ঘোড়দৌড় · ৬০০ মিটার' + (R.onl ? ' (online)' : ''),
+        'তুমি 🏅 ' + pos + ' নম্বরে · ' + Math.floor(R.horses[0].d) + ' মি',
+        'স্ট্যামিনা ' + Math.ceil(R.stam) + '% · সেরা ' + Math.floor(sorted[0].d) + ' মি');
+    }
+    function tapR() {
+      if (!R.horses || R.end || D.paused) return;
+      if (R.stam > 6) {
+        var ph = R.horses[0].phase % Math.PI;
+        var perfect = ph < .5 || ph > Math.PI - .5;
+        if (perfect && R.go) {
+          R.boost = Math.min(5.2, R.boost + 2.6); R.stam -= 4;
+          popD('⚡ PERFECT!', '#fde047'); dtone(1180, .1, 'square', .07, 1760); sfxGallop(1);
+          var pp = R.horses[0].mesh.position.clone(); pp.y = 1.4; burst3(pp, 0xfde047, 14, 2.6, 2.4, .6, .1);
+          try { haptic([25, 30, 45]); } catch (e) {} addShake(.07);
+        } else { R.boost = Math.min(4.6, R.boost + 1.55); R.stam -= 6; dtone(230 + Math.random() * 130, .07, 'square', .045, 120); }
+      } else dtone(150, .09, 'sawtooth', .035, 90);
+      try { haptic(10); } catch (e) {}
+    }
+    function jumpR() {
+      var h = R.horses && R.horses[0];
+      if (!h || R.end || h.jumpT > 0) return;
+      h.jumpT = .62; dtone(400, .14, 'triangle', .06, 820);
+    }
+    return {
+      enter: function() {
+        GRP.race.visible = true; bowVM.visible = false; slingVM.visible = false;
+        clearGroupD(GRP.raceHorses);
+        R = { stam: 100, boost: 0, end: false, finished: [], shake: 0, go: false, goAt: 0, onl: !!opts.online, _sendT: 0, _waitFin: 0 };
+        R.horses = [];
+        for (var i = 0; i < 4; i++) {
+          var hm = makeHorseMeshD(SADD[i], SADD[i]);
+          hm.g.position.set(LANES[i], 0, STARTZ);
+          GRP.raceHorses.add(hm.g);
+          R.horses.push({ mesh: hm.g, legs: hm.legs, d: 0, v: 0, phase: srnd(0, 6), jumpT: 0, stumble: 0, fin: false, finT: null, base: i === 0 ? 10.3 : [10.9, 10.6, 11.1][i - 1], spur: 0, prev: 0, remote: (i === 1 && R.onl) });
+        }
+        D.cam.position.set(24, 4.5, STARTZ + 11);
+        D.cam.lookAt(24, 1.6, STARTZ - 8);
+        startCrowd();
+        setHintD('🐎 দৌড়াও বোতামে তালে চাপ দাও (⚡PERFECT!) • বেড়া এলে লাফ!');
+        setControlsD('<button class="duel-bigbtn red" id="duel-go">🐎 দৌড়াও!</button><button class="duel-bigbtn blue" id="duel-jump">⤒ লাফ</button>');
+        DE('duel-go').addEventListener('pointerdown', function(e) { e.preventDefault(); tapR(); });
+        DE('duel-jump').addEventListener('pointerdown', function(e) { e.preventDefault(); jumpR(); });
+        setTimeout(function() { if (R.horses && !R.end) { popD('🏁 যাও! GO!', '#4ade80'); dtone(880, .2, 'square', .07, 1320); R.go = true; R.goAt = Date.now(); } }, 700);
+        popD('তৈরি…', '#ffffff');
+        hudR();
+      },
+      exit: function() { GRP.race.visible = false; stopCrowd(); D.cam.fov = 68; D.cam.updateProjectionMatrix(); },
+      keyDown: function(c) { if (c === 'Space') tapR(); if (c === 'ArrowUp' || c === 'KeyW') jumpR(); },
+      sync: function() { var h = R.horses && R.horses[0]; return h ? { d: Math.floor(h.d), finT: h.fin ? h.finT : null } : null; },
+      update: function(dt, t) {
+        if (!R.horses) return;
+        R.stam = sclamp(R.stam + dt * 14, 0, 100);
+        R.boost *= Math.exp(-dt * 1.7);
+        var active = R.go && !R.end;
+        R.horses.forEach(function(h, i) {
+          h.prev = h.d;
+          var target = 0;
+          if (active) {
+            if (i === 0) target = 9.7 + R.boost;
+            else if (h.remote) {
+              var fd = (D.peerData && D.peerData.d != null) ? +D.peerData.d : 0;
+              var nd = h.d + (fd - h.d) * Math.min(1, dt * 5);
+              h.v = dt > 0 ? sclamp((nd - h.d) / dt, 0, 20) : 0;
+              h.d = nd;
+              if (D.peerData && D.peerData.finT != null && !h.fin) { h.fin = true; h.finT = D.peerData.finT; if (R.finished.indexOf(i) < 0) R.finished.push(i); }
+              target = h.v;
+            } else {
+              if (Math.random() < dt * .1) h.spur = srnd(0, 1.9);
+              h.spur *= Math.exp(-dt * .7);
+              target = h.base + h.spur;
+            }
+          }
+          if (!h.fin) h.v += (target - h.v) * Math.min(1, dt * 2.6);
+          else h.v *= Math.exp(-dt * 1.8);
+          if (h.stumble > 0) { h.stumble -= dt; h.v *= Math.exp(-dt * 3); }
+          if (!h.remote && (active || h.fin)) h.d += h.v * dt;
+          if (!h.remote && !h.fin && R.go) {
+            GRP.hurdleDefs.forEach(function(hd) {
+              if (h.prev < hd && h.d >= hd) {
+                var jf = h.jumpT > 0 ? (.62 - h.jumpT) / .62 : 0;
+                var clear = jf > .07 && jf < .97;
+                if (!clear) {
+                  h.stumble = .75; h.v *= .3;
+                  var wp = h.mesh.position.clone(); wp.y = 1;
+                  burst3(wp, 0xf87171, 10, 2.2, 2.2, .6, .09);
+                  if (i === 0) { R.shake = .5; popD('💥 বেড়ায় ধাক্কা!', '#f87171'); dtone(130, .2, 'sawtooth', .09, 55); try { haptic(70); } catch (e) {} }
+                } else if (i === 0) { popD('✨ লাফ!', '#fde047'); dtone(700, .1, 'triangle', .05, 1050); }
+              }
+            });
+          }
+          if (h.jumpT > 0) h.jumpT -= dt;
+          h.phase += dt * (3 + h.v * 1.25);
+          if (i === 0 && h.v > 2 && R.go && Math.floor(h.phase / Math.PI) !== h._gs) { h._gs = Math.floor(h.phase / Math.PI); sfxGallop(h.v / 13); }
+          if (i === 0 && h.v > 5 && R.go) { R._dust = (R._dust || 0) + dt; if (R._dust > .09) { R._dust = 0; var dp = h.mesh.position.clone(); dp.y = .25; dp.z += 1.6; burst3(dp, 0xd9c08a, 3, 1.1, .8, .45, .16); } }
+          var hz = STARTZ - h.d;
+          var jy = h.jumpT > 0 ? Math.sin((.62 - h.jumpT) / .62 * Math.PI) * 1.05 : 0;
+          h.mesh.position.set(LANES[i], jy, hz);
+          h.mesh.rotation.z = h.stumble > 0 ? Math.sin(t * 26) * .07 : 0;
+          var amp = h.v > .5 ? Math.min(1, h.v / 8) : 0;
+          h.legs[0].rotation.x = Math.sin(h.phase) * .85 * amp;
+          h.legs[1].rotation.x = Math.sin(h.phase + Math.PI) * .85 * amp;
+          h.legs[2].rotation.x = Math.sin(h.phase + .5) * .8 * amp;
+          h.legs[3].rotation.x = Math.sin(h.phase + Math.PI + .5) * .8 * amp;
+          if (!h.fin && h.d >= DIST) { h.fin = true; R.finished.push(i); h.finT = R.goAt ? (Date.now() - R.goAt) / 1000 : 99; }
+        });
+        var jb = DE('duel-jump');
+        if (jb && R.horses) {
+          var p0 = R.horses[0], near = false;
+          GRP.hurdleDefs.forEach(function(hd) { if (hd - p0.d > 0 && hd - p0.d < 26) near = true; });
+          jb.classList.toggle('pulse', near && p0.jumpT <= 0);
+        }
+        var ph = R.horses[0].mesh.position;
+        var want = new THREE.Vector3(ph.x + (R.horses[0].v > 1 ? Math.sin(t * 2) * .35 : 0), 4.3, ph.z + 10.5);
+        if (R.shake > 0) { R.shake -= dt; want.x += srnd(-1, 1) * R.shake * .8; want.y += srnd(-1, 1) * R.shake * .5; }
+        D.cam.position.lerp(want, Math.min(1, dt * 4.5));
+        D.cam.lookAt(ph.x, 1.7, ph.z - 9);
+        var wantFovR = 68 + R.boost * 2.4;
+        if (Math.abs(D.cam.fov - wantFovR) > .1) { D.cam.fov += (wantFovR - D.cam.fov) * Math.min(1, dt * 5); D.cam.updateProjectionMatrix(); }
+        if (R.horses[0].fin && !R.end) {
+          if (R.onl && !R.horses[1].fin) {
+            R._waitFin += dt;
+            if (R._waitFin < 6) { hudR(); return; }
+          }
+          R.end = true;
+          var rest = R.horses.map(function(h, i) { return i; }).filter(function(i) { return R.finished.indexOf(i) < 0; }).sort(function(a, b) { return R.horses[b].d - R.horses[a].d; });
+          var order = R.finished.concat(rest);
+          var place = order.indexOf(0) + 1;
+          cheerCrowd();
+          if (place === 1) winCoins();
+          hudR();
+          setTimeout(function() {
+            bannerD(place === 1 ? '🏆' : place === 2 ? '🥈' : '🐎', place === 1 ? 'তুমি জিতলে! 🎉' : place + ' নম্বর হলো!',
+              'ক্রম: ' + order.map(function(i) { return HNAMES[i]; }).join(' › ') + (place === 1 ? '<br>+১০০ 🪙 কয়েন!' : '<br>পরের বার বেড়া ঠিক সময়ে লাফ দাও!'));
+          }, 700);
+        }
+        hudR();
+      }
+    };
+  }
+
+  /* ============ মাছ ============ */
+  function makeFishD(opts) {
+    var F = {};
+    var SPECIES = [{ n: 'পুঁটি', s: 5, c: 0x9ca3af, w: .3 }, { n: 'ট্যাংরা', s: 10, c: 0x6b7280, w: .27 }, { n: 'রুই', s: 20, c: 0x60a5fa, w: .2 }, { n: 'কাতলা', s: 30, c: 0x38bdf8, w: .12 }, { n: 'ইলিশ', s: 50, c: 0xd1d5db, w: .08 }, { n: 'সোনালি কার্প', s: 90, c: 0xfacc15, w: .03 }];
+    function pickFish(boostGold) {
+      if (boostGold && Math.random() < .45) return SPECIES[3 + ((Math.random() * 3) | 0)];
+      var r = Math.random(), a = 0;
+      for (var i = 0; i < SPECIES.length; i++) { a += SPECIES[i].w; if (r < a) return SPECIES[i]; }
+      return SPECIES[0];
+    }
+    function newGoldSpot() {
+      var a = srnd(0, 6.283), r2 = srnd(3, 10.5);
+      F.gold = { x: 40 + Math.cos(a) * r2, z: 6 + Math.sin(a) * r2 * .75 };
+      if (GRP.goldRing) GRP.goldRing.position.set(F.gold.x, .16, F.gold.z);
+    }
+    function hudF() {
+      var opp = F.onl ? (D.peerName || 'বন্ধু') : 'AI জেলে';
+      setScore('🎣 মাছ ধরা · ১ মিনিট', 'তুমি ' + F.me + ' &nbsp;•&nbsp; ' + opp + ' ' + F.ai,
+        '⏱️ ' + Math.ceil(Math.max(0, F.timeLeft)) + ' সেকেন্ড · মাছ ' + F.count + 'টি' + (F.streak > 1 ? ' · 🔥 স্ট্রিক x' + F.streak : ''));
+    }
+    function setAct(t2) { var b = DE('duel-fact'); if (b) b.textContent = t2; }
+    function splash(pos, n, col) { burst3(pos, col || 0x7dd3fc, n || 14, 1.8, 3, .6, .08); if ((n || 14) >= 8) sfxSplash(true); }
+    function castFish() {
+      F.phase = 'cast'; F.castT = 0;
+      F.from.copy(GRP.rodTip);
+      var dist = 5 + F.power * 10.5;
+      F.to.set(26.5 + dist, .12, 6 + srnd(-2.4, 2.4));
+      F.goldHit = F.gold && Math.hypot(F.to.x - F.gold.x, F.to.z - F.gold.z) < 2.8;
+      if (F.goldHit) popD('✨ সোনালি জায়গা! বড় মাছের চান্স!', '#fde047');
+      GRP.bobber.visible = true; GRP.bobber.position.copy(F.from);
+      GRP.line.visible = true;
+      sfxCast(); try { haptic(15); } catch (e) {}
+      setAct('… মাছের অপেক্ষায়'); setMeterD(null);
+    }
+    function startWait() { F.phase = 'wait'; F.stateT = srnd(.9, 2.0); F.nibT = srnd(.5, 1.1); F.dip = 0; splash(GRP.bobber.position, 8); }
+    function doBite() {
+      F.phase = 'bite'; F.stateT = 1.25;
+      splash(GRP.bobber.position, 20, 0xfde047);
+      GRP.bobber.position.y = .02;
+      popD('⚡ কামড়েছে! টান দাও!', '#fde047'); sfxPlop();
+      dtone(880, .12, 'square', .08, 1450); try { haptic([50, 40, 50]); } catch (e) {}
+      setAct('⚡ টান দাও!!'); setHintD('এখনই টান ধরো — বোতাম চেপে ধরো!');
+    }
+    function escaped(why) {
+      F.streak = 0; GRP.catchFish.visible = false;
+      F.phase = 'idle'; GRP.bobber.visible = false; GRP.line.visible = false; setMeterD(null);
+      popD(why, '#fca5a5'); dtone(190, .22, 'sine', .06, 120);
+      setAct('🎣 ছিপ ফেলো'); setHintD('শক্তি-বার থামিয়ে ছিপ ফেলো • মাছ কামড়ালে টান!');
+    }
+    function caughtFish() {
+      var f = pickFish(F.goldHit);
+      F.streak = (F.streak || 0) + 1;
+      var mult = 1 + Math.min(3, F.streak - 1) * .25;
+      var gained = Math.round(f.s * mult);
+      F.me += gained; F.count++;
+      GRP.catchFish.children[0].material = Dm(f.c);
+      GRP.catchFish.visible = true; F.catchAnim = 0; F.catchFrom.copy(GRP.bobber.position);
+      popD('🐟 ' + f.n + '! +' + gained + (mult > 1 ? ' 🔥স্ট্রিক' : ''), f.c === 0xfacc15 ? '#fde047' : '#ffffff');
+      addShake(.08); newGoldSpot();
+      sfxSplash(true);
+      dtone(523, .12, 'triangle', .08); dtone(659, .12, 'triangle', .08, null, .1); dtone(784, .22, 'triangle', .08, null, .2);
+      try { haptic([30, 40, 60]); } catch (e) {}
+      F.phase = 'idle'; GRP.bobber.visible = false; GRP.line.visible = false; setMeterD(null);
+      setAct('🎣 ছিপ ফেলো'); setHintD('আরেকটা ধরো! সোনালি রিংয়ে ছিপ ফেলো');
+      hudF();
+    }
+    function action(down) {
+      if (!F || F.over || D.paused) return;
+      if (F.phase === 'idle' && down) castFish();
+      else if (F.phase === 'bite' && down) {
+        F.phase = 'reel'; F.catchP = 0; F.tension = .45; F.holding = true;
+        GRP.catchFish.visible = true; GRP.catchFish.position.copy(GRP.bobber.position);
+        setAct('🎣 ধরে রাখো টান!'); setHintD('টান ধরে রাখো — লাল জোনে গেলে সুতা ছিঁড়বে!');
+        dtone(700, .1, 'square', .06, 1050);
+      } else if (F.phase === 'reel') { F.holding = down; setAct(down ? '🎣 টানছো…' : 'আবার টান ধরো!'); }
+    }
+    function updateLine(sag) {
+      var pos = GRP.line.geometry.attributes.position;
+      var a = GRP.rodTip, b = GRP.bobber.position, mid = a.clone().lerp(b, .5); mid.y -= sag;
+      for (var i = 0; i < 16; i++) {
+        var u = i / 15;
+        var p = a.clone().multiplyScalar((1 - u) * (1 - u)).add(mid.clone().multiplyScalar(2 * (1 - u) * u)).add(b.clone().multiplyScalar(u * u));
+        pos.setXYZ(i, p.x, p.y, p.z);
+      }
+      pos.needsUpdate = true;
+    }
+    function endFish() {
+      F.over = true; F.timeLeft = 0; hudF();
+      var win = F.me > F.ai, tie = F.me === F.ai;
+      if (win) winCoins();
+      setTimeout(function() {
+        bannerD(tie ? '🤝' : win ? '🏆' : '🐟', tie ? 'ড্র হলো!' : win ? 'তুমি সেরা জেলে! 🎉' : 'প্রতিপক্ষ জিতল',
+          'তুমি <b>' + F.count + '</b>টি মাছ = <b>' + F.me + '</b> পয়েন্ট<br>প্রতিপক্ষ: <b>' + F.ai + '</b> পয়েন্ট' + (win ? '<br>+১০০ 🪙 কয়েন!' : ''));
+      }, 600);
+    }
+    return {
+      enter: function() {
+        GRP.fish.visible = true; bowVM.visible = false; slingVM.visible = false;
+        F = { phase: 'idle', me: 0, ai: 0, count: 0, timeLeft: 60, power: 0, pdir: 1, stateT: 0, nibT: 0, dip: 0, from: new THREE.Vector3(), to: new THREE.Vector3(), holding: false, tension: .45, catchP: 0, aiT: srnd(6, 10), over: false, catchAnim: 1, catchFrom: new THREE.Vector3(), onl: !!opts.online, streak: 0, goldHit: false, gold: null };
+        GRP.bobber.visible = false; GRP.line.visible = false; GRP.catchFish.visible = false;
+        newGoldSpot();
+        D.cam.position.set(19, 4.2, 15.5);
+        D.cam.lookAt(34, .6, 6);
+        setHintD('শক্তি-বার থামিয়ে সোনালি রিংয়ে ছিপ ফেলো • মাছ কামড়ালে টান!');
+        setControlsD('<button class="duel-bigbtn blue" id="duel-fact">🎣 ছিপ ফেলো</button>');
+        var act = DE('duel-fact');
+        act.addEventListener('pointerdown', function(e) { e.preventDefault(); action(true); });
+        act.addEventListener('pointerup', function() { action(false); });
+        act.addEventListener('pointerleave', function() { action(false); });
+        hudF();
+      },
+      exit: function() { GRP.fish.visible = false; setMeterD(null); },
+      keyDown: function(c) { if (c === 'Space') action(true); },
+      keyUp: function(c) { if (c === 'Space') action(false); },
+      sync: function() { return { s: F.me, c: F.count, fin: F._ending ? 1 : null }; },
+      update: function(dt, t) {
+        GRP.pondFish.forEach(function(pf) {
+          var a = t * pf.sp * .25 + pf.ph;
+          pf.m.position.set(40 + Math.cos(a) * pf.r, .02, 6 + Math.sin(a) * pf.r * .8);
+          pf.m.rotation.y = -a;
+        });
+        if (F.over) return;
+        F.timeLeft -= dt; F.aiT -= dt;
+        if (F.onl) { if (D.peerData && D.peerData.s != null) F.ai = D.peerData.s | 0; }
+        else if (F.aiT <= 0) { F.aiT = srnd(7, 13); var f2 = pickFish(false); var gg = Math.round(f2.s * .7); F.ai += gg; popD('AI জেলে +' + gg, '#bae6fd'); dtone(500, .07, 'sine', .03, 700); hudF(); }
+        if (F.timeLeft <= 0) {
+          if (F.onl && !F._ending) { F._ending = 1; F._endWait = 2.5; F.timeLeft = 0; hudF(); return; }
+          if (F.onl && F._endWait > 0) { F._endWait -= dt; if (F._endWait > 0) return; }
+          endFish(); return;
+        }
+        if (F.phase === 'idle') {
+          GRP.goldRing.visible = true;
+          GRP.goldRing.scale.setScalar(1 + Math.sin(t * 4) * .15);
+          GRP.goldRing.position.y = .16 + Math.sin(t * 3) * .04;
+          F.power += F.pdir * dt * .95;
+          if (F.power > 1) { F.power = 1; F.pdir = -1; } if (F.power < 0) { F.power = 0; F.pdir = 1; }
+          setMeterD('🎣 শক্তি — সোনালি রিংয়ে ফেলো!', F.power, F.power > .8 ? '#f87171' : F.power > .45 ? '#facc15' : '#4ade80');
+          GRP.fisher.armR.rotation.x = -.4 + Math.sin(t * 1.5) * .06;
+        } else if (F.phase === 'cast') {
+          GRP.goldRing.visible = false;
+          F.castT += dt / .65; var u = Math.min(1, F.castT);
+          var p = F.from.clone().lerp(F.to, u); p.y += Math.sin(u * Math.PI) * 3.2;
+          GRP.bobber.position.copy(p);
+          GRP.fisher.armR.rotation.x = slerp(-1.5, -.3, u);
+          updateLine(1.2);
+          if (u >= 1) { GRP.bobber.position.copy(F.to); startWait(); }
+        } else if (F.phase === 'wait') {
+          F.stateT -= dt; F.nibT -= dt;
+          var bob = GRP.bobber.position;
+          bob.y = .14 + Math.sin(t * 4) * .035;
+          if (F.nibT <= 0) { F.dip = .22; F.nibT = srnd(.6, 1.5); dtone(950, .05, 'sine', .03, 1250); splash(bob.clone(), 4); }
+          if (F.dip > 0) { F.dip -= dt * 2; if (F.dip > 0) bob.y -= .13; }
+          updateLine(.8);
+          if (F.stateT <= 0) doBite();
+        } else if (F.phase === 'bite') {
+          F.stateT -= dt;
+          GRP.bobber.position.y = .02 + Math.sin(t * 30) * .02;
+          updateLine(.5);
+          if (F.stateT <= 0) escaped('মাছ পালালো! 🎐');
+        } else if (F.phase === 'reel') {
+          var bob2 = GRP.bobber.position;
+          var drift = .45 + Math.sin(t * 2.2) * .12 + Math.sin(t * 5.7) * .05;
+          if (F.holding) F.tension += dt * .30;
+          else F.tension += (drift - F.tension) * dt * 2.5 - dt * .25;
+          F.tension = sclamp(F.tension, 0, 1);
+          if (F.holding && F.tension < .92) F.catchP += dt * 46;
+          else F.catchP -= dt * 5;
+          F.catchP = sclamp(F.catchP, 0, 100);
+          bob2.x -= dt * 1.6 * (F.holding ? 1 : .3); bob2.z += (6 - bob2.z) * dt * .8; bob2.y = .12 + Math.sin(t * 9) * .05;
+          GRP.catchFish.position.copy(bob2); GRP.catchFish.rotation.set(Math.sin(t * 18) * .6, t, 0);
+          if (Math.random() < dt * 10) splash(bob2, 3);
+          updateLine(F.holding ? .25 : 1);
+          setMeterD('🎣 টান — লালে গেলেই ছিঁড়বে! মাছ ' + Math.floor(F.catchP) + '%', F.tension, F.tension > .8 ? '#ef4444' : F.tension > .55 ? '#facc15' : '#4ade80');
+          if (F.tension >= 1) escaped('সুতা ছিঁড়লো! 💔');
+          else if (F.catchP >= 100) caughtFish();
+        }
+        if (GRP.catchFish.visible && F.phase === 'idle' && F.catchAnim < 1) {
+          F.catchAnim += dt / .85; var u2 = F.catchAnim;
+          if (u2 >= 1) { GRP.catchFish.visible = false; }
+          else {
+            var endP = new THREE.Vector3(27.4, 1.6, 6);
+            var p2 = F.catchFrom.clone().lerp(endP, u2); p2.y += Math.sin(u2 * Math.PI) * 2.4;
+            GRP.catchFish.position.copy(p2);
+            GRP.catchFish.rotation.set(Math.sin(u2 * 12) * .5, 0, u2 * 2 - 1);
+          }
+        }
+        var lookT = new THREE.Vector3(36, .6, 6);
+        if (F.phase === 'wait' || F.phase === 'bite' || F.phase === 'reel') lookT.lerp(GRP.bobber.position, .35);
+        D.cam.position.lerp(new THREE.Vector3(19, 4.2, 15.5), Math.min(1, dt * 2));
+        D.cam.lookAt(lookT);
+        if (Math.floor(F.timeLeft) !== F._ls) { F._ls = Math.floor(F.timeLeft); hudF(); }
+      }
+    };
+  }
+
+  var GAMES = { archery: makeArcheryD, horse: makeRaceD, fish: makeFishD, balloon: makeBalloonD };
+  var NAMES = { archery: '🏹 তীরন্দাজ দ্বন্দ্ব', horse: '🐎 ঘোড়দৌড়', fish: '🎣 মাছ ধরা', balloon: '🎈 বেলুন ফাটানো' };
+
+  function peerNameNow() { var p = peer(); return p ? (p.name || 'বন্ধু') : ''; }
+  function refreshRoomInfo() {
+    var elx = DE('duel-roominfo'); if (!elx) return;
+    var ctl = DE('duel-roomctl');
+    var _pk2 = '';
+    try { if (typeof Net !== 'undefined' && Net.on) { var _p9 = peer(); _pk2 = 'on:' + Net.room + ':' + (_p9 ? _p9.id : ''); } } catch (e) {}
+    if (ctl && D._roomKey === _pk2 && ctl.innerHTML) return;
+    D._roomKey = _pk2;
+    try {
+      if (typeof Net !== 'undefined' && Net.on) {
+        var p = peer();
+        elx.innerHTML = '👥 রুম <b>' + (Net.room || '').toUpperCase() + '</b> · ' + (p ? 'বন্ধু <b>' + escHtml(p.name || 'বন্ধু') + '</b> আছে — যেকোনো গেম চাপলেই দুজনের ম্যাচ শুরু!' : 'বন্ধুর অপেক্ষায়… এই কোডটা বন্ধুকে পাঠাও: <b>' + (Net.room || '').toUpperCase() + '</b>');
+        if (ctl) {
+          ctl.innerHTML = '<button type="button" class="duel-bigbtn blue" id="duel-room-leave" style="min-height:44px;padding:10px 18px;font-size:15px">🚪 রুম ছাড়ো</button><span style="font-size:13px;font-weight:700;color:#365314">🎙️ ভয়েস ও 💬 চ্যাট খেলার ভেতরেও চলবে</span>';
+          var lb = DE('duel-room-leave');
+          if (lb) lb.onclick = function() { try { Net.leave(); } catch (e) {} refreshRoomInfo(); };
+        }
+      } else {
+        elx.innerHTML = 'এখন একা (AI এর সাথে)। বন্ধুর সাথে অনলাইন খেলতে নিচে রুম বানাও বা কোড লিখে যোগ দাও 👇';
+        if (ctl) {
+          ctl.innerHTML = '<input id="duel-room-inb" maxlength="12" autocapitalize="off" autocomplete="off" placeholder="বন্ধুর রুম কোড" style="flex:1;min-width:150px;border-radius:999px;border:2px solid #d6c9a8;padding:11px 16px;font:600 16px inherit;background:#fff;text-transform:uppercase">' +
+            '<button type="button" class="duel-bigbtn blue" id="duel-room-joinb" style="min-height:48px;padding:12px 20px;font-size:16px">যোগ দাও</button>' +
+            '<button type="button" class="duel-bigbtn green" id="duel-room-newb" style="min-height:48px;padding:12px 20px;font-size:16px">🏠 নতুন রুম বানাও</button>';
+          var nb = DE('duel-room-newb'), jb = DE('duel-room-joinb'), ib = DE('duel-room-inb');
+          if (nb) nb.onclick = function() {
+            try {
+              var c = Net.code();
+              Net.join(c, true);
+              if (state.screen !== 'explore') { try { startExploreMode(); } catch (e) {} }
+              setTimeout(refreshRoomInfo, 600);
+            } catch (e) {}
+          };
+          if (jb) jb.onclick = function() {
+            var c = ib ? String(ib.value || '').toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+            if (c.length < 4) { try { showToast('কমপক্ষে ৪টি অক্ষর/সংখ্যার রুম কোড লেখো'); } catch (e) {} return; }
+            try {
+              Net.join(c, true);
+              if (state.screen !== 'explore') { try { startExploreMode(); } catch (e) {} }
+              setTimeout(refreshRoomInfo, 600);
+            } catch (e) {}
+          };
+        }
+      }
+    } catch (e) {}
+  }
+  function enterGame(key, opts) {
+    opts = opts || {};
+    if (!ensure()) return;
+    if (D.game && D.game.exit) { try { D.game.exit(); } catch (e) {} }
+    [GRP.archery, GRP.race, GRP.fish, GRP.balloon].forEach(function(g) { if (g) g.visible = false; });
+    clearParts();
+    D.key = key; D.opts = opts; D.lvl = opts.lvl || D.lvl;
+    opts.online = onlineNow();
+    opts.lvl = D.lvl;
+    opts.at = opts.at || Date.now();
+    opts.seed = opts.seed || ((Math.random() * 1e9) | 0);
+    D.coinDone = false; D.paused = false; D.TS = 1; D.TS_T = 0; D.SHAKE = 0;
+    DE('duel3d').classList.remove('hidden');
+    DE('duel3d').classList.add('playing');
+    try { var eh1 = DE('explore-hud'); if (eh1) eh1.classList.add('hidden'); } catch (e) {}
+    DE('duel-menu').classList.add('hidden');
+    clearInterval(D.roomIv);
+    hideBannerD();
+    DE('duel-paused').classList.add('hidden');
+    DE('duel-pause').textContent = '⏸';
+    try { DE('duel-hud').classList.remove('hidden'); } catch (e) {}
+    setMeterD(null); setControlsD('');
+    D.active = true; api.active = true;
+    try { if (state.screen === 'explore' && typeof Walk !== 'undefined') Walk.teleport(13, 66); } catch (e) {}
+    D.game = GAMES[key](opts);
+    try { D.game.enter(); } catch (e) { try { showToast('⚠️ খেলা শুরু হয়নি: ' + e.message); } catch (e2) {} }
+  }
+  function startFromMenu(key) {
+    var lvl = D.lvl;
+    var p = peer();
+    if (p) {
+      var isHost = false;
+      try { isHost = typeof Net !== 'undefined' && Net.id < p.id; } catch (e) {}
+      if (isHost) {
+        var at = Date.now() + 2600, seed = (Math.random() * 1e9) | 0;
+        sendEv('start', { g: key, lvl: lvl, at: at, seed: seed });
+        scheduleStart({ g: key, lvl: lvl, at: at, seed: seed });
+        try { showToast('👥 বন্ধুর সাথে ম্যাচ শুরু হচ্ছে…'); } catch (e) {}
+      } else {
+        sendEv('startReq', { g: key, lvl: lvl });
+        try { showToast('হোস্টকে পাঠানো হয়েছে…'); } catch (e) {}
+      }
+      return;
+    }
+    if (state.screen !== 'explore') {
+      scheduleStart({ g: key, lvl: lvl, at: Date.now() + 900, seed: (Math.random() * 1e9) | 0 });
+      try { startExploreMode(); } catch (e) {}
+    } else enterGame(key, { lvl: lvl });
+  }
+  function openMenu() {
+    ensure();
+    if (D.game && D.game.exit) { try { D.game.exit(); } catch (e) {} }
+    D.game = null; D.key = ''; D.active = false; api.active = false;
+    D.pending = null; clearInterval(D.pendTimer);
+    DE('duel3d').classList.remove('hidden');
+    DE('duel3d').classList.remove('playing');
+    try { var eh2 = DE('explore-hud'); if (eh2) eh2.classList.toggle('hidden', state.screen !== 'explore'); } catch (e) {}
+    DE('duel-menu').classList.remove('hidden');
+    clearInterval(D.roomIv); D.roomIv = setInterval(function() { if (!D.active) refreshRoomInfo(); }, 2000);
+    try { DE('duel-hud').classList.add('hidden'); } catch (e) {}
+    hideBannerD(); setControlsD(''); setMeterD(null);
+    DE('duel-cross').classList.add('hidden');
+    setScore('🏹 দ্বন্দ্ব খেলা', 'বন্ধুর সাথে বা AI এর সাথে', 'নিচে একটা খেলা বেছে নাও');
+    refreshRoomInfo();
+  }
+  function closeOverlay() {
+    if (D.game && D.game.exit) { try { D.game.exit(); } catch (e) {} }
+    D.game = null; D.key = ''; D.active = false; api.active = false;
+    D.pending = null; clearInterval(D.pendTimer);
+    clearInterval(D.roomIv);
+    D.evOut = [];
+    stopCrowd();
+    DE('duel3d').classList.remove('playing');
+    try { var eh3 = DE('explore-hud'); if (eh3) eh3.classList.toggle('hidden', state.screen !== 'explore'); } catch (e) {}
+    try { DE('duel-hud').classList.add('hidden'); } catch (e) {}
+    DE('duel3d').classList.add('hidden');
+  }
+  function stopDuel(silent) { closeOverlay(); }
+  function togglePauseD() {
+    if (!D.game) return;
+    D.paused = !D.paused;
+    DE('duel-paused').classList.toggle('hidden', !D.paused);
+    DE('duel-pause').textContent = D.paused ? '▶' : '⏸';
+  }
+  function frame(dt, t) {
+    if (!D.active || !D.scene) return;
+    if (D.TS_T > 0) { D.TS_T -= dt; if (D.TS_T <= 0) D.TS = 1; }
+    var sdt = dt * D.TS;
+    D.time += sdt;
+    clouds.forEach(function(c) { c.position.x += c.userData.sp * sdt; if (c.position.x > 260) c.position.x = -260; });
+    if (sunMesh) sunMesh.position.set(D.cam.position.x + 95, D.cam.position.y + 62, D.cam.position.z - 190);
+    if (D.game && !D.paused) { try { D.game.update(sdt, D.time); } catch (e) {} }
+    updateParts(sdt);
+    if (D.SHAKE > .01) {
+      D.cam.position.x += srnd(-1, 1) * D.SHAKE; D.cam.position.y += srnd(-1, 1) * D.SHAKE * .7;
+      D.cam.rotation.z += srnd(-1, 1) * D.SHAKE * .025;
+      D.SHAKE *= Math.exp(-dt * 7);
+    }
+    var asp = window.innerWidth / Math.max(1, window.innerHeight);
+    if (Math.abs(D.cam.aspect - asp) > .01) { D.cam.aspect = asp; D.cam.updateProjectionMatrix(); }
+    try { if (typeof Net !== 'undefined' && Net.update) Net.update(dt, exploreWorldGroup); } catch (e) {}
+  }
+
+  var api = {
+    active: false, scene: null, cam: null,
+    openMenu: function() { openMenu(); },
+    startFromRoom: function(key) {
+      var p = peer();
+      if (p) { startFromMenu(key); return; }
+      try { if (typeof Net !== 'undefined' && Net.on) showToast('👥 বন্ধু রুমে আসলেই ম্যাচ হবে — এখন AI এর সাথে খেলছো'); } catch (e) {}
+      startFromMenu(key);
+    },
+    startGame: function(key, opts) { enterGame(key, opts || {}); },
+    stop: function(silent) { stopDuel(silent); },
+    frame: function(dt, t) { frame(dt, t); },
+    outDuel: function() { return outDuel(); },
+    setLvl: function(n) { D.lvl = n === 1 ? 1 : n === 3 ? 3 : 2; },
+    getLvl: function() { return D.lvl; },
+    inDuel: function(p, d) { inDuel(p, d); }
+  };
+
+  /* UI বাইন্ড */
+  function initUI() {
+    var ov = DE('duel3d'); if (!ov) return;
+    ov.querySelectorAll('[data-dg]').forEach(function(b) {
+      b.addEventListener('click', function() { sfxClick(); startFromMenu(b.dataset.dg); });
+    });
+    ov.querySelectorAll('[data-lvl]').forEach(function(b) {
+      b.addEventListener('click', function() {
+        D.lvl = +b.dataset.lvl;
+        ov.querySelectorAll('[data-lvl]').forEach(function(x) { x.classList.toggle('on', +x.dataset.lvl === D.lvl); });
+        sfxClick();
+        try { showToast('🎚️ লেভেল: ' + (D.lvl === 1 ? 'সহজ 😊' : D.lvl === 2 ? 'মাঝারি 🙂' : 'কঠিন 😤')); } catch (e) {}
+      });
+    });
+    DE('duel-back').onclick = function() { sfxClick(); openMenu(); };
+    DE('duel-menuclose').onclick = function() { closeOverlay(); };
+    DE('duel-pause').onclick = function() { togglePauseD(); };
+    DE('duel-resume').onclick = function() { togglePauseD(); };
+    DE('duel-sound').onclick = function() { D.sound = !D.sound; DE('duel-sound').textContent = D.sound ? '🔊' : '🔇'; if (!D.sound) stopCrowd(); };
+    DE('duel-mic').onclick = function() {
+      try {
+        if (typeof Net !== 'undefined' && Net.on) Net.mic();
+        else if (typeof Net !== 'undefined') Net.open();
+        else showToast('🎙️ ভয়েসের জন্য বন্ধু রুমে ঢোকো');
+      } catch (e) {}
+    };
+    DE('duel-chat').onclick = function() {
+      try {
+        if (typeof Net !== 'undefined' && Net.on) { if (state.screen === 'explore') Net.chat(); else Net.open(); }
+        else if (typeof Net !== 'undefined') Net.open();
+      } catch (e) {}
+    };
+    DE('duel-b-again').onclick = function() {
+      hideBannerD();
+      if (onlineNow()) startFromMenu(D.key); else enterGame(D.key, { lvl: D.lvl });
+    };
+    DE('duel-b-menu').onclick = function() { openMenu(); };
+    /* পয়েন্টার: নিশানা (মোবাইল টাচ লেয়ার) */
+    var touchEl = DE('duel-touch');
+    function isUiTarget(e) {
+      var t = e.target;
+      return !!(t && t.closest && t.closest('button,input,textarea,select,a,[contenteditable="true"],.modal-backdrop:not(.hidden)'));
+    }
+    function setBalloonAim(x, y) {
+      D.aim.px = x; D.aim.py = y;
+      D.aim.yaw = sclamp((x / window.innerWidth - .5) * 1.25, -.65, .65);
+      D.aim.pitch = sclamp(.32 + (.5 - y / window.innerHeight) * 1.05, -.05, 1.15);
+    }
+    function aimDown(e) {
+      if (!D.active || D.paused || isUiTarget(e)) return;
+      e.preventDefault();
+      D.aim.drag = true; D.aim.id = e.pointerId; D.aim.lx = e.clientX; D.aim.ly = e.clientY;
+      D.aim.t0 = Date.now(); D.aim.sx = e.clientX; D.aim.sy = e.clientY;
+      D.aim.screenCharging = false;
+      clearTimeout(D.aim.chargeTimer);
+      if (touchEl && touchEl.setPointerCapture && e.pointerId != null) { try { touchEl.setPointerCapture(e.pointerId); } catch (err) {} }
+      if (D.key === 'balloon') setBalloonAim(e.clientX, e.clientY);
+      if (D.key === 'archery' && D.game && D.game.touchBegin) {
+        var pid = e.pointerId;
+        D.aim.chargeTimer = setTimeout(function() {
+          if (D.aim.drag && D.aim.id === pid && D.key === 'archery' && D.game && D.game.touchBegin) {
+            D.game.touchBegin(); D.aim.screenCharging = true;
+          }
+        }, 260);
+      }
+    }
+    function aimMove(e) {
+      if (!D.active || D.paused || isUiTarget(e)) return;
+      if (D.key === 'balloon') {
+        if (e.pointerType === 'touch' && !(D.aim.drag && e.pointerId === D.aim.id)) return;
+        setBalloonAim(e.clientX, e.clientY);
+      } else if (D.aim.drag && e.pointerId === D.aim.id && D.key === 'archery') {
+        var dx = e.clientX - D.aim.lx, dy = e.clientY - D.aim.ly;
+        D.aim.lx = e.clientX; D.aim.ly = e.clientY;
+        D.aim.yaw = sclamp(D.aim.yaw - dx * .0032, -.3, .3);
+        D.aim.pitch = sclamp(D.aim.pitch - dy * .0032, -.06, .42);
+      }
+    }
+    function aimEnd(e, canceled) {
+      if (e.pointerId !== D.aim.id) return;
+      var wasDrag = D.aim.drag;
+      var wasCharging = D.aim.screenCharging;
+      clearTimeout(D.aim.chargeTimer); D.aim.chargeTimer = 0;
+      D.aim.drag = false; D.aim.screenCharging = false;
+      if (!wasDrag) return;
+      if (wasCharging && D.game) {
+        if (canceled && D.game.touchCancel) D.game.touchCancel();
+        else if (D.game.touchEnd) D.game.touchEnd();
+        return;
+      }
+      if (!canceled && D.key === 'balloon' && D.game && D.game.tapFire && !D.paused && Date.now() - D.aim.t0 < 550 && Math.hypot(e.clientX - D.aim.sx, e.clientY - D.aim.sy) < 30) D.game.tapFire();
+    }
+    function bindAimEl(el) {
+      if (!el) return;
+      el.addEventListener('pointerdown', function(e) { aimDown(e); e.stopPropagation(); });
+      el.addEventListener('pointermove', function(e) { aimMove(e); if (D.aim.drag) e.stopPropagation(); });
+      el.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+    }
+    bindAimEl(touchEl);
+    bindAimEl(ov);
+    window.addEventListener('pointerdown', function(e) { if (D.active && !isUiTarget(e)) aimDown(e); }, true);
+    window.addEventListener('pointermove', function(e) { if (D.active && D.aim.drag) aimMove(e); }, { passive: false });
+    window.addEventListener('pointerup', function(e) { aimEnd(e, false); });
+    window.addEventListener('pointercancel', function(e) { aimEnd(e, true); });
+    if (!window.PointerEvent && touchEl) {
+      var tfactory = function(type) {
+        return function(e) {
+          var t = e.changedTouches && e.changedTouches[0]; if (!t) return;
+          var ev = { target: touchEl, clientX: t.clientX, clientY: t.clientY, pointerId: 'touch' + t.identifier, pointerType: 'touch', preventDefault: function() { e.preventDefault(); } };
+          if (type === 'down') aimDown(ev); else if (type === 'move') aimMove(ev); else aimEnd(ev, type === 'cancel');
+        };
+      };
+      touchEl.addEventListener('touchstart', tfactory('down'), { passive: false });
+      touchEl.addEventListener('touchmove', tfactory('move'), { passive: false });
+      touchEl.addEventListener('touchend', tfactory('end'), { passive: false });
+      touchEl.addEventListener('touchcancel', tfactory('cancel'), { passive: false });
+    }
+    window.addEventListener('keydown', function(e) {
+      if (!D.active || D.paused || !D.game || e.repeat) return;
+      if (D.game.keyDown) { try { D.game.keyDown(e.code); } catch (err) {} }
+    });
+    window.addEventListener('keyup', function(e) {
+      if (!D.active || D.paused || !D.game) return;
+      if (D.game.keyUp) { try { D.game.keyUp(e.code); } catch (err) {} }
+    });
+  }
+  initUI();
+  return api;
+})();
+
   })();
   </script>
 <script>if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function() {});</script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-</body>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a72aab120ba0b382',t:'MTc5ODczNDYyMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a72aab120ba0b382',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
