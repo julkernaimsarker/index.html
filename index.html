@@ -1198,6 +1198,57 @@
     #duel-paused{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(8,28,22,.5);pointer-events:auto}
     #duel-paused .duel-box{background:#fff7e6;border-radius:24px;padding:24px 34px;text-align:center;box-shadow:0 8px 0 #d6c9a8}
     #duel-paused h2{font-size:24px;margin-bottom:14px;color:#14532d}
+    /* ===== গেম ড্যাশবোর্ড (বন্ধু খেলা / AI মোড) ===== */
+    .gd-wrap{background:linear-gradient(160deg,#0b3b2e,#14532d 55%,#166534);border:2px solid rgba(253,230,138,.35);border-radius:24px;padding:14px;color:#fff;box-shadow:0 14px 28px rgba(0,0,0,.28)}
+    .gd-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+    .gd-kicker{font-size:11px;font-weight:900;letter-spacing:.4px;color:#fde68a}
+    .gd-title{margin:3px 0 2px;font-size:24px;line-height:1.1;color:#fff}
+    .gd-sub{margin:0;font-size:12.5px;line-height:1.45;color:#d1fae5}
+    .gd-live{flex:0 0 auto;background:#fff;color:#14532d;border-radius:999px;padding:7px 10px;font-size:11px;font-weight:900;box-shadow:0 3px 0 #bbf7d0;white-space:nowrap}
+    .gd-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(255,255,255,.16);border-radius:999px;padding:6px;margin-top:12px}
+    .gd-tab{border:0;border-radius:999px;padding:10px 8px;background:transparent;color:#ecfdf5;font:800 14px inherit;cursor:pointer}
+    .gd-tab.on{background:#fff;color:#14532d;box-shadow:0 3px 0 #bbf7d0}
+    .gd-stats{display:grid;grid-template-columns:1.1fr 1.2fr 1fr;gap:8px;margin-top:10px}
+    .gd-stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 9px;min-width:0}
+    .gd-stat small{display:block;font-size:10px;font-weight:800;color:#bbf7d0;letter-spacing:.3px}
+    .gd-stat b{display:block;font-size:12.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .gd-sect{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:16px 2px 9px}
+    .gd-sect span{font-size:16px;font-weight:900}
+    .gd-sect small{font-size:11px;color:#bbf7d0;font-weight:700;text-align:right}
+    .gd-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .gd-card{border:0;border-radius:19px;padding:13px 12px 11px;text-align:left;color:#fff;min-height:134px;display:flex;flex-direction:column;gap:4px;box-shadow:0 6px 0 rgba(0,0,0,.22),0 12px 20px rgba(0,0,0,.18);cursor:pointer;font-family:inherit}
+    .gd-card:active{transform:translateY(3px)}
+    .gd-card:disabled{opacity:.62;cursor:not-allowed}
+    .gd-g1{background:linear-gradient(145deg,#0369a1,#38bdf8)}
+    .gd-g2{background:linear-gradient(145deg,#7c3aed,#c084fc)}
+    .gd-g3{background:linear-gradient(145deg,#b45309,#f59e0b)}
+    .gd-g4{background:linear-gradient(145deg,#be185d,#f472b6)}
+    .gd-g5{background:linear-gradient(145deg,#9a3412,#fb923c)}
+    .gd-g6{background:linear-gradient(145deg,#14532d,#22c55e)}
+    .gd-g7{background:linear-gradient(145deg,#0f766e,#2dd4bf)}
+    .gd-g8{background:linear-gradient(145deg,#be123c,#fb7185)}
+    .gd-ico{font-size:30px;line-height:1}
+    .gd-name{font-size:16px;font-weight:900;line-height:1.15}
+    .gd-desc{font-size:12px;line-height:1.35;color:rgba(255,255,255,.95);flex:1}
+    .gd-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+    .gd-badge{background:rgba(255,255,255,.92);color:#134e4a;border-radius:999px;padding:2px 7px;font-size:10px;font-weight:900}
+    .gd-play{margin-top:8px;background:#fff;color:#14532d;border-radius:999px;padding:7px 10px;text-align:center;font-size:13px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+    .gd-levels{display:flex;gap:6px;align-items:center;margin-top:12px;background:rgba(255,255,255,.13);border-radius:16px;padding:8px}
+    .gd-levels span{font-size:12px;font-weight:900;white-space:nowrap}
+    .gd-levels button{flex:1;border:0;border-radius:999px;padding:8px 4px;background:rgba(255,255,255,.88);color:#14532d;font:800 12px inherit;cursor:pointer}
+    .gd-levels button.on{background:#fde68a;color:#713f12;box-shadow:inset 0 0 0 2px #fff}
+    .gd-note{margin-top:10px;font-size:12px;line-height:1.45;color:#d1fae5;background:rgba(0,0,0,.16);border-radius:14px;padding:9px 11px}
+    .gd-wide{width:100%}
+    @media (max-width:620px){
+      .duel-cards{grid-template-columns:repeat(2,1fr);gap:10px}
+      .duel-card{padding:12px;border-radius:18px}
+      .duel-card .ico{font-size:34px}
+      .duel-card h2{font-size:17px}
+      .duel-card p{font-size:12px;min-height:52px;line-height:1.35}
+      .duel-card .play{padding:6px 12px;font-size:13px}
+      .gd-title{font-size:21px}
+      .gd-card{min-height:126px}
+    }
 </style>
 <link rel="manifest" href="manifest.json?v=2">
 <link rel="apple-touch-icon" href="icon-192-v2.png">
@@ -10001,6 +10052,7 @@ var Race = (function() {
   function err(m) { var e = q('.nm-err'); if (e) e.textContent = m; }
   function fail(e) { showToast('⚠️ ' + (Cloud.why ? Cloud.why(e) : 'সমস্যা হয়েছে')); }
   function players(r) { return r && r.p ? Object.keys(r.p).sort() : []; }
+  var gdTab = 'online';
   function duelRoomHtml() {
     try {
       if (typeof Net !== 'undefined' && Net.on) {
@@ -10022,26 +10074,56 @@ var Race = (function() {
     if (!code) { // বন্ধুর খেলা: নৌকা বাইচ, লুডু আর 3D দ্বন্দ্ব (তীর/ঘোড়া/মাছ/বেলুন)
       var dlvl = (typeof Duel3D !== 'undefined' && Duel3D.getLvl) ? Duel3D.getLvl() : 2;
       var lvlName = dlvl === 1 ? 'সহজ 😊' : dlvl === 3 ? 'কঠিন 😤' : 'মাঝারি 🙂';
-      b.innerHTML = duelRoomHtml() + '<p class="sheet-note">বন্ধুদের সাথে বা রোবটের সাথে খেলো। 👥 বন্ধু রুমে থাকলে 3D দ্বন্দ্বগুলো বন্ধুর সাথে ম্যাচ হবে — সাথে 🎙️ ভয়েস আর 💬 চ্যাট!</p>' +
-        '<button class="btn-action" id="boat-open" style="width:100%;margin-bottom:8px">🚣 নৌকা বাইচ (২–১০ জন)</button>' +
-        '<button class="btn-action blue" id="ludo-open" style="width:100%;margin-bottom:8px">🎲 লুডু (২–৪ জন) · 🎙️ ভয়েসসহ!</button>' +
-        '<div style="display:flex;gap:6px;align-items:center;margin:4px 0 8px"><small style="font-weight:800">🏹🎈 লেভেল:</small>' + [1, 2, 3].map(function(n) { return '<button type="button" class="tab-btn' + (n === dlvl ? ' active' : '') + '" data-dlvl="' + n + '" style="flex:1">' + (n === 1 ? 'সহজ 😊' : n === 2 ? 'মাঝারি 🙂' : 'কঠিন 😤') + '</button>'; }).join('') + '</div>' +
-        '<button class="btn-action" id="duel-archery" style="width:100%;margin-bottom:8px">🏹 তীরন্দাজ দ্বন্দ্ব 3D · ' + lvlName + '</button>' +
-        '<button class="btn-action blue" id="duel-horse" style="width:100%;margin-bottom:8px">🐎 ঘোড়দৌড় 3D (৬০০ মিটার)</button>' +
-        '<button class="btn-action" id="duel-fish" style="width:100%;margin-bottom:8px">🎣 মাছ ধরা 3D (১ মিনিট)</button>' +
-        '<button class="btn-action blue" id="duel-balloon" style="width:100%;margin-bottom:8px">🎈 বেলুন ফাটানো 3D · ' + lvlName + '</button>' +
-        '<button class="btn-action ghost" id="duel-menu-open" style="width:100%">🏟️ সব 3D দ্বন্দ্ব মেনু (একা/২জনও খেলতে পারবে)</button>';
-      q('#boat-open').onclick = function() { var m = document.getElementById('modal-race'); if (m) m.classList.add('hidden'); if (typeof BoatRace !== 'undefined') BoatRace.lobby(); };
-      q('#ludo-open').onclick = function() { var m = document.getElementById('modal-race'); if (m) m.classList.add('hidden'); if (typeof Ludo !== 'undefined') Ludo.open(); };
+      var roomOn = false, peerName = '', roomCode = '';
+      try { if (typeof Net !== 'undefined' && Net.on) { roomOn = true; roomCode = (Net.room || '').toUpperCase(); var _ks = Object.keys(Net.peers || {}); if (_ks.length) peerName = Net.peers[_ks[0]].name || ''; } } catch (e) {}
+      var hasPeer = !!peerName;
+      function gdBadge(t) { return '<span class="gd-badge">' + t + '</span>'; }
+      function gdCard(id, cls, ico, name, desc, badges, play, dis) { return '<button type="button" id="' + id + '" class="gd-card ' + cls + '"' + (dis ? ' disabled' : '') + '><span class="gd-ico">' + ico + '</span><span class="gd-name">' + name + '</span><span class="gd-desc">' + desc + '</span><span class="gd-badges">' + badges + '</span><span class="gd-play">' + play + '</span></button>'; }
+      var gdLevels = '<div class="gd-levels"><span>🏹🎈 লেভেল</span>' + [1, 2, 3].map(function(n) { return '<button type="button" class="' + (n === dlvl ? 'on' : '') + '" data-dlvl="' + n + '">' + (n === 1 ? '😊 সহজ' : n === 3 ? '😤 কঠিন' : '🙂 মাঝারি') + '</button>'; }).join('') + '</div>';
+      var gdHead = '<div class="gd-head"><div><div class="gd-kicker">🎮 নূরের গ্রাম · গেম ড্যাশবোর্ড</div><h3 class="gd-title">কোনটা খেলবে?</h3><p class="gd-sub">বন্ধুর সাথে অনলাইন অথবা AI এর সাথে একা — সব গেম এক জায়গায় সাজানো।</p></div><div class="gd-live">' + (roomOn ? (hasPeer ? '🟢 বন্ধু অনলাইন' : '🟡 রুম চালু') : '🤖 AI রেডি') + '</div></div>' +
+        '<div class="gd-tabs"><button type="button" class="gd-tab' + (gdTab === 'online' ? ' on' : '') + '" data-gdtab="online">👥 বন্ধুর সাথে</button><button type="button" class="gd-tab' + (gdTab === 'ai' ? ' on' : '') + '" data-gdtab="ai">🤖 AI মোড</button></div>' +
+        '<div class="gd-stats"><div class="gd-stat"><small>রুম</small><b>' + (roomOn ? roomCode : '—') + '</b></div><div class="gd-stat"><small>প্রতিপক্ষ</small><b>' + (roomOn ? (hasPeer ? escHtml(peerName) : 'অপেক্ষায়…') : 'AI রোবট') + '</b></div><div class="gd-stat"><small>ভয়েস · চ্যাট</small><b>' + (roomOn ? 'চালু 🎙️💬' : 'রুমে চালু হবে') + '</b></div></div>';
+      var onlineCards =
+        gdCard('boat-open', 'gd-g1', '🚣', 'নৌকা বাইচ', '২–১০ জন নিয়ে নদীতে রোমাঞ্চকর দৌড়!', gdBadge('👥 ২–১০ জন') + gdBadge('অনলাইন'), '▶ খেলো') +
+        gdCard('ludo-open', 'gd-g2', '🎲', 'লুডু', 'পরিবার-বন্ধুর সাথে প্রিয় বোর্ড গেম', gdBadge('👥 ২–৪ জন') + gdBadge('🎙️ ভয়েসসহ'), '▶ খেলো') +
+        gdCard('race-tap', 'gd-g3', '🏎️', 'টেপ-দৌড়', 'আঙুলের টেপে দৌড়াও — আগে ফিনিশে!', gdBadge('👥 ২–১০ জন') + gdBadge('কোড রুম'), '▶ বানাও') +
+        gdCard('race-dice', 'gd-g4', '🎲', 'পাশা-দৌড়', 'সাপ আর লাফ পেরিয়ে ৩০ ঘরে আগে!', gdBadge('👥 ২–১০ জন') + gdBadge('কোড রুম'), '▶ বানাও') +
+        gdCard('duel-archery', 'gd-g5', '🏹', 'তীরন্দাজ দ্বন্দ্ব', 'চলন্ত টার্গেটে তীর মারো — বাতাসও আছে!', gdBadge('3D') + gdBadge(lvlName) + gdBadge('+100 🪙'), '▶ খেলো') +
+        gdCard('duel-horse', 'gd-g6', '🐎', 'ঘোড়দৌড়', '৬০০ মিটার রেসে বন্ধুর ঘোড়ার সাথে পাল্লা!', gdBadge('3D') + gdBadge('🎙️ ভয়েস') + gdBadge('+100 🪙'), '▶ খেলো') +
+        gdCard('duel-fish', 'gd-g7', '🎣', 'মাছ ধরা', '১ মিনিটে কার ঝোলা ভারী হবে?', gdBadge('3D') + gdBadge('🎙️ ভয়েস') + gdBadge('+100 🪙'), '▶ খেলো') +
+        gdCard('duel-balloon', 'gd-g8', '🎈', 'বেলুন ফাটানো', 'tap করে ফাটাও, কম্বোতে স্কোর বাড়াও!', gdBadge('3D') + gdBadge(lvlName) + gdBadge('🔥 কম্বো x5'), '▶ খেলো');
+      var aiCards =
+        gdCard('ai-archery', 'gd-g5', '🏹', 'তীরন্দাজ দ্বন্দ্ব', 'AI এর সাথে পালা করে শট — চলন্ত টার্গেট!', gdBadge('🤖 AI') + gdBadge(lvlName) + gdBadge('+100 🪙'), '▶ খেলো') +
+        gdCard('ai-horse', 'gd-g6', '🐎', 'ঘোড়দৌড়', 'AI ঘোড়াগুলোর সাথে ৬০০ মিটার রেস!', gdBadge('🤖 AI') + gdBadge('3D') + gdBadge('+100 🪙'), '▶ খেলো') +
+        gdCard('ai-fish', 'gd-g7', '🎣', 'মাছ ধরা', 'AI জেলের সাথে ১ মিনিটের প্রতিযোগিতা!', gdBadge('🤖 AI') + gdBadge('3D') + gdBadge('+100 🪙'), '▶ খেলো') +
+        gdCard('ai-balloon', 'gd-g8', '🎈', 'বেলুন ফাটানো', 'AI এর চেয়ে বেশি ফাটিয়ে জেতো!', gdBadge('🤖 AI') + gdBadge(lvlName) + gdBadge('🔥 কম্বো x5'), '▶ খেলো') +
+        gdCard('ai-boat-x', 'gd-g1', '🚣', 'নৌকা বাইচ', 'এই গেমটা বন্ধুদের সাথেই মজা!', gdBadge('👥 অনলাইন'), '👥 বন্ধু দরকার', true) +
+        gdCard('ai-ludo-x', 'gd-g2', '🎲', 'লুডু', 'বন্ধু এলে ভয়েসসহ লুডু জমে উঠবে!', gdBadge('👥 অনলাইন'), '👥 বন্ধু দরকার', true) +
+        gdCard('ai-tap-x', 'gd-g3', '🏎️', 'টেপ-দৌড়', 'কোড বানিয়ে বন্ধুদের ডাকো!', gdBadge('👥 অনলাইন'), '👥 বন্ধু দরকার', true) +
+        gdCard('ai-dice-x', 'gd-g4', '🎲', 'পাশা-দৌড়', 'কোড রুমে বন্ধুর সাথে খেলো!', gdBadge('👥 অনলাইন'), '👥 বন্ধু দরকার', true);
+      var onlineHtml = duelRoomHtml() + '<div class="gd-sect"><span>👥 বন্ধুর সাথে অনলাইন</span><small>রুমে বন্ধু থাকলে ম্যাচ হবে</small></div><div class="gd-grid">' + onlineCards + '</div>' + gdLevels + '<button type="button" class="btn-action ghost gd-wide" id="duel-menu-open" style="margin-top:10px">🏟️ সব 3D দ্বন্দ্ব মেনু (একা/২জনও)</button>';
+      var aiHtml = '<div class="gd-sect"><span>🤖 AI মোড</span><small>একাই খেলো — বন্ধু লাগবে না</small></div><div class="gd-grid">' + aiCards + '</div>' + gdLevels + '<p class="gd-note">🤖 AI মোডে চারটা 3D গেমই AI এর সাথে খেলতে পারবে। 🚣 নৌকা, 🎲 লুডু, টেপ ও পাশা-দৌড় — এগুলো বন্ধুর সাথে অনলাইনে হয়।</p>';
+      b.innerHTML = '<div class="gd-wrap">' + gdHead + (gdTab === 'ai' ? aiHtml : onlineHtml) + '</div>';
+      b.querySelectorAll('[data-gdtab]').forEach(function(x) { x.onclick = function() { gdTab = x.dataset.gdtab; draw(); }; });
       var rnb = q('#duel-room-new'); if (rnb) rnb.onclick = function() { try { duelRoomGo(Net.code()); } catch (e) {} }; var rjb = q('#duel-room-join'); if (rjb) rjb.onclick = function() { var v = q('#duel-room-in'); var c = v ? String(v.value || '').toLowerCase().replace(/[^a-z0-9]/g, '') : ''; if (c.length < 4) { showToast('কমপক্ষে ৪টি অক্ষর/সংখ্যার রুম কোড লেখো'); return; } duelRoomGo(c); };
       b.querySelectorAll('[data-dlvl]').forEach(function(x) { x.onclick = function() { if (typeof Duel3D !== 'undefined' && Duel3D.setLvl) Duel3D.setLvl(+x.dataset.dlvl); draw(); }; });
+      var bo = q('#boat-open'); if (bo) bo.onclick = function() { var m = document.getElementById('modal-race'); if (m) m.classList.add('hidden'); if (typeof BoatRace !== 'undefined') BoatRace.lobby(); };
+      var lo = q('#ludo-open'); if (lo) lo.onclick = function() { var m = document.getElementById('modal-race'); if (m) m.classList.add('hidden'); if (typeof Ludo !== 'undefined') Ludo.open(); };
+      var rt2 = q('#race-tap'); if (rt2) rt2.onclick = function() { pickKind = 'tap'; pickIcon = '🏎️'; create(); };
+      var rd2 = q('#race-dice'); if (rd2) rd2.onclick = function() { pickKind = 'dice'; create(); };
       function duelGo(key) { var m = document.getElementById('modal-race'); if (m) m.classList.add('hidden'); if (typeof Duel3D !== 'undefined') Duel3D.startFromRoom(key); }
-      q('#duel-archery').onclick = function() { duelGo('archery'); };
-      q('#duel-horse').onclick = function() { duelGo('horse'); };
-      q('#duel-fish').onclick = function() { duelGo('fish'); };
-      q('#duel-balloon').onclick = function() { duelGo('balloon'); };
-      q('#duel-menu-open').onclick = function() { var m = document.getElementById('modal-race'); if (m) m.classList.add('hidden'); if (typeof Duel3D !== 'undefined') Duel3D.openMenu(); };
+      var da = q('#duel-archery'); if (da) da.onclick = function() { duelGo('archery'); };
+      var dh = q('#duel-horse'); if (dh) dh.onclick = function() { duelGo('horse'); };
+      var df = q('#duel-fish'); if (df) df.onclick = function() { duelGo('fish'); };
+      var db = q('#duel-balloon'); if (db) db.onclick = function() { duelGo('balloon'); };
+      function aiGo(key) { var m = document.getElementById('modal-race'); if (m) m.classList.add('hidden'); if (typeof Duel3D === 'undefined') return; if (hasPeer) Duel3D.startFromRoom(key); else Duel3D.startGame(key, { lvl: dlvl }); }
+      var aa2 = q('#ai-archery'); if (aa2) aa2.onclick = function() { aiGo('archery'); };
+      var ah2 = q('#ai-horse'); if (ah2) ah2.onclick = function() { aiGo('horse'); };
+      var af2 = q('#ai-fish'); if (af2) af2.onclick = function() { aiGo('fish'); };
+      var ab2 = q('#ai-balloon'); if (ab2) ab2.onclick = function() { aiGo('balloon'); };
+      var dmo = q('#duel-menu-open'); if (dmo) dmo.onclick = function() { var m = document.getElementById('modal-race'); if (m) m.classList.add('hidden'); if (typeof Duel3D !== 'undefined') Duel3D.openMenu(); };
       return;
+
     }
     if (!code) {
       b.innerHTML = '<p class="sheet-note">একজন খেলা বানাবে, বাকিরা কোড লিখে যোগ দেবে। ২ থেকে ১০ জন একসাথে খেলতে পারবে।</p>' +
@@ -12602,7 +12684,7 @@ var Duel3D = (function() {
     DE('duel-menu').classList.remove('hidden');
     clearInterval(D.roomIv); D.roomIv = setInterval(function() { if (!D.active) refreshRoomInfo(); }, 2000);
     try { DE('duel-hud').classList.add('hidden'); } catch (e) {}
-    hideBannerD(); setControlsD(''); setMeterD(null);
+    hideBannerD(); setControlsD(''); setMeterD(null); setHintD('');
     DE('duel-cross').classList.add('hidden');
     setScore('🏹 দ্বন্দ্ব খেলা', 'বন্ধুর সাথে বা AI এর সাথে', 'নিচে একটা খেলা বেছে নাও');
     refreshRoomInfo();
@@ -12797,6 +12879,6 @@ var Duel3D = (function() {
   </script>
 <script>if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function() {});</script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a72aab120ba0b382',t:'MTc5ODczNDYyMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a72aab120ba0b382',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a72ab5e90c9c4fac',t:'MTc5ODczNTA2NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a72ab5e90c9c4fac',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
 </html>
